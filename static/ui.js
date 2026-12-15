@@ -62,8 +62,22 @@
   const project = v => v / 1000 * .998 / (1 - .998);                           // où l'élan mènerait
   const rubber = (over, size) => over * size * .55 / (size + .55 * Math.abs(over));  // résistance en butée
 
-  function draggable({ panel, handle, isOpen, close }) {
+  function draggable({ panel, handle, scroller, isOpen, close }) {
     let y = 0, stop = null, g = null;
+    // Dans le contenu : tirer vers le bas ne déplace la feuille que si on est déjà tout en haut, sinon on défile
+    if (scroller) {
+      let t0 = null;
+      scroller.addEventListener('touchstart', e => { t0 = e.touches.length === 1 && scroller.scrollTop <= 0 && !e.target.closest('textarea, pre') ? e.touches[0] : null; }, { passive: true });
+      scroller.addEventListener('touchmove', e => {
+        if (g && !g.pull && t0) {
+          const dx = e.touches[0].clientX - t0.clientX, dy = e.touches[0].clientY - t0.clientY;
+          g.pull = dy > Math.abs(dx);
+          t0 = null;   // décidé dès le premier mouvement
+        }
+        const rien = scroller.scrollHeight <= scroller.clientHeight && !e.target.closest('textarea, pre');   // fiche courte : iOS ferait défiler la page derrière
+        if (((g && g.pull) || rien) && e.cancelable) e.preventDefault();
+      }, { passive: false });
+    }
     const set = v => { y = v; panel.style.transform = `translateY(${v}px)`; };
     const release = () => { panel.style.transform = panel.style.transition = ''; y = 0; stop = null; };
     handle.addEventListener('pointerdown', e => {
@@ -71,11 +85,11 @@
       const live = new DOMMatrix(getComputedStyle(panel).transform).m42 || 0;   // position réellement affichée
       const moving = !!stop;
       if (stop) { stop(); stop = null; }
-      g = { id: e.pointerId, y0: e.clientY, base: live, on: false, pts: [[e.timeStamp, e.clientY]], moving };
+      g = { id: e.pointerId, y0: e.clientY, base: live, on: false, pull: !scroller || !scroller.contains(e.target), pts: [[e.timeStamp, e.clientY]], moving };
       if (moving) set(live);
     });
     const move = e => {
-      if (!g || e.pointerId !== g.id) return;
+      if (!g || e.pointerId !== g.id || !g.pull) return;
       const d = e.clientY - g.y0;
       if (!g.on) {
         if (Math.abs(d) < 10) return;
@@ -114,6 +128,6 @@
   }
 
   const sheetEl = document.getElementById('sheet'), act = document.getElementById('actsheet');
-  draggable({ panel: sheetEl, handle: sheetEl.querySelector('.sheet-head'), isOpen: () => sheetEl.open, close: () => sheetEl.close() });
+  draggable({ panel: sheetEl, handle: sheetEl, scroller: document.getElementById('sheetBody'), isOpen: () => sheetEl.open, close: () => sheetEl.close() });
   draggable({ panel: act.querySelector('.box'), handle: act.querySelector('.box'), isOpen: () => act.classList.contains('open'), close: () => act.classList.remove('open') });
 })();
