@@ -131,11 +131,29 @@ def find_server(token, machine=None):
     raise IOError("aucun serveur Plex joignable" + (f" ({' · '.join(errors[:3])})" if errors else ""))
 
 
+def check_pin(pid):
+    """Demande à plex.tv si le code PIN a été validé ; mémorise alors le jeton du compte."""
+    st, _, data = https("GET", f"https://plex.tv/api/v2/pins/{pid}", plex_headers())
+    tok = json.loads(data).get("authToken") if st == 200 else None
+    if tok:
+        _save({"token": tok, "pin": None})
+    return st, tok
+
+
+def pending_pin():
+    """Code en attente (plex.tv les garde 30 min) : l'iPhone peut recharger l'appli pendant la connexion."""
+    pin = _load().get("pin")
+    return pin if pin and time.time() - pin["ts"] < 25 * 60 else None
+
+
 def ensure(force=False):
     with _lock:
         if not force and STATE["base"] and STATE["ssh_id"] == id(_S.client):
             return True
         STATE.update(base=None, error=None)
+        pin = pending_pin()
+        if pin:
+            _safe(lambda: check_pin(pin["id"]))
         saved = _load()
         candidates = []
         tok, mid = token_from_seedbox()
@@ -195,10 +213,13 @@ def plex_status():
 @bp.post("/api/plex/pin")
 @need_ssh
 def plex_pin():
-    st, _, data = https("POST", "https://plex.tv/api/v2/pins?strong=true", plex_headers(), body=b"")
-    if st not in (200, 201):
-        return jsonify(error=f"plex.tv répond {st}"), 502
-    pin = json.loads(data)
+    pin = pending_pin()
+    if not pin:
+        st, _, data = https("POST", "https://plex.tv/api/v2/pins?strong=true", plex_headers(), body=b"")
+        if st not in (200, 201):
+            return jsonify(error=f"plex.tv répond {st}"), 502
+        pin = json.loads(data)
+        _save({"pin": {"id": pin["id"], "code": pin["code"], "ts": time.time()}})
     params = {"clientID": client_id(), "code": pin["code"], "context[device][product]": PRODUCT}
     url = "https://app.plex.tv/auth#?" + urlencode(params)
     return jsonify(id=pin["id"], code=pin["code"], url=url)
@@ -207,13 +228,11 @@ def plex_pin():
 @bp.get("/api/plex/pin/<int:pid>")
 @need_ssh
 def plex_pin_check(pid):
-    st, _, data = https("GET", f"https://plex.tv/api/v2/pins/{pid}", plex_headers())
+    st, tok = check_pin(pid)
     if st != 200:
         return jsonify(error=f"plex.tv répond {st}"), 502
-    tok = json.loads(data).get("authToken")
     if not tok:
         return jsonify(done=False)
-    _save({"token": tok})
     ok = ensure(force=True)
     return jsonify(done=True, connected=ok, error=None if ok else STATE["error"])
 
@@ -221,7 +240,7 @@ def plex_pin_check(pid):
 @bp.post("/api/plex/logout")
 @need_ssh
 def plex_logout():
-    _save({"token": None, "machine": None, "base": None})
+    _save({"token": None, "machine": None, "base": None, "pin": None})
     STATE.update(token=None, base=None, error="login")
     return jsonify(ok=True)
 

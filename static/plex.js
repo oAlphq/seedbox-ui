@@ -214,27 +214,28 @@ function pxLogin(st) {
     <h2>Plex</h2>
     <p class="sub">${st.needs_login ? 'Je n\'ai pas trouvé Plex sur la seedbox (ou son jeton). Connecte ton compte Plex pour continuer :' : 'Plex ne répond pas.'}</p>
     ${st.error ? `<div class="err" style="word-break:break-word">${esc(st.error)}</div>` : ''}
-    <button class="primary" id="pxLink">Se connecter avec mon compte Plex</button>
+    <a class="primary" id="pxLink" target="_blank">Se connecter avec mon compte Plex</a>
     <button id="pxRetry" style="width:100%;margin-top:8px">Réessayer</button>
     <div id="pxPin" class="hint"></div></div>`;
   $('#pxRetry').onclick = async () => { PX.ok = false; await api('/api/plex/status?refresh=1').catch(() => {}); pxEnter(); };
-  $('#pxLink').onclick = async () => {
-    try {
-      const p = await post('/api/plex/pin', {});
-      $('#pxPin').innerHTML = `Une page Plex va s'ouvrir : connecte-toi et autorise « Seedbox UI ».<br>
-        Si elle ne s'ouvre pas : <a href="${esc(p.url)}" target="_blank" style="color:var(--accent)">ouvrir la page de connexion Plex</a>
-        <div style="margin-top:10px"><span class="spinner"></span> En attente de l'autorisation…</div>`;
-      window.open(p.url, '_blank');
-      const t0 = Date.now();
+  // Vrai lien, préparé d'avance : iOS bloque les fenêtres ouvertes par le script après une attente
+  const link = $('#pxLink'), msg = $('#pxPin');
+  post('/api/plex/pin', {}).then(p => {
+    link.href = p.url;
+    link.onclick = () => {
+      link.onclick = null;
+      msg.innerHTML = '<span class="spinner"></span> Autorise « Seedbox UI » dans la page Plex, puis reviens ici.';
       const poll = async () => {
-        if (Date.now() - t0 > 10 * 60 * 1000) { $('#pxPin').textContent = 'Délai dépassé, recommence.'; return; }
-        const r = await api('/api/plex/pin/' + p.id).catch(() => ({}));
-        if (r.done) { if (r.connected) { toast('Plex connecté'); pxEnter(); } else $('#pxPin').textContent = r.error || 'Compte connecté, mais aucun serveur Plex joignable.'; return; }
+        if (!link.isConnected) return;
+        const r = await api('/api/plex/pin/' + p.id).catch(e => ({ error: e.message }));
+        if (r.connected) { toast('Plex connecté'); return pxEnter(); }
+        if (r.done) { msg.textContent = r.error && r.error !== 'login' ? r.error : 'Compte connecté, mais aucun serveur Plex joignable.'; return; }
+        if (r.error) msg.textContent = r.error + ' — touche « Réessayer » si ça dure.';
         setTimeout(poll, 2000);
       };
       setTimeout(poll, 2500);
-    } catch (e) { toast(e.message, true); }
-  };
+    };
+  }).catch(e => { msg.textContent = e.message; });
 }
 
 function pxBuild() {
