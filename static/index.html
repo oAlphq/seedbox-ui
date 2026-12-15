@@ -451,7 +451,7 @@ function render() {
   $('#rows').querySelectorAll('tr').forEach(tr => {
     const it = ITEMS.find(i => i.path === tr.dataset.p);
     tr.querySelector('input').onclick = e => { e.stopPropagation(); toggle(it.path, e.target.checked); };
-    tr.querySelector('.name').onclick = e => { e.stopPropagation(); open(it); };
+    tr.querySelector('.name').onclick = e => { e.stopPropagation(); openItem(it); };
     tr.onclick = e => {
       if (!(e.ctrlKey || e.metaKey)) SEL.clear();
       toggle(it.path, !SEL.has(it.path) || !(e.ctrlKey || e.metaKey));
@@ -472,7 +472,7 @@ function updateButtons() {
   $('#btnAddTorrent').classList.toggle('hidden', !(n >= 1 && s.every(i => /\.torrent$/i.test(i.name))));
 }
 
-async function open(it) {
+async function openItem(it) {
   if (it.type === 'dir') return go(it.path);
   if (/\.(nfo|txt|log|md|srt|ass|json|xml|ini|conf|sh|py|yml|yaml|cfg)$/i.test(it.name) && it.size < 512 * 1024) {
     try {
