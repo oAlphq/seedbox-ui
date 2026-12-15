@@ -1,12 +1,16 @@
 # Seedbox UI
 
-Interface graphique locale pour gérer les fichiers de ta seedbox UltraCC via SSH/SFTP.
-Elle tourne sur ton ordinateur et s'ouvre dans le navigateur (http://127.0.0.1:8765).
+Interface graphique pour gérer une seedbox Ultra.cc : fichiers (SSH/SFTP), qBittorrent, Radarr, Prowlarr et Plex.
+
+- **Mac** : application native, avec Touch ID.
+- **iPhone / iPad** : version web installée sur la seedbox, avec Face ID.
+
+Projet personnel, sans lien avec Ultra.cc, Plex, Radarr, Prowlarr, qBittorrent ni Apple.
 
 ## Installation (une seule fois)
 
 1. Installe **Python 3** depuis https://www.python.org/downloads/macos/ (installeur .pkg).
-2. Décompresse le dossier `seedbox-ui` où tu veux (ex. dans Documents).
+2. Télécharge ce dépôt (**Code → Download ZIP**) et décompresse-le où tu veux (ex. dans Documents).
 
 ## Lancement
 
@@ -30,10 +34,26 @@ Dans ton tableau de bord UltraCC, section **Connection details / SSH** :
 - **Port** : 22 (sauf indication contraire)
 - **Utilisateur / mot de passe** : tes identifiants SSH
 
-Le mot de passe n'est jamais enregistré : il reste en mémoire le temps de la session.
-Seuls le serveur, le port et l'utilisateur sont retenus par le navigateur pour pré-remplir le formulaire.
+Le mot de passe n'est enregistré que si tu coches « Se souvenir » : il va alors dans le **Trousseau macOS**,
+et Touch ID le déverrouille. Sinon, il reste en mémoire le temps de la session.
 
-## Fonctions
+## Version iPhone / iPad
+
+Dans l'appli Mac, clique sur le bouton en forme de téléphone (« Installer sur la seedbox ») et choisis un mot de passe web.
+L'interface est ensuite disponible sur `https://<utilisateur>.<serveur>.usbx.me/seedboxui/`, même Mac éteint.
+Dans Safari : Partager → « Sur l'écran d'accueil ». Après une mise à jour sur le Mac, reclique sur ce bouton.
+
+## Onglets
+
+- **Fichiers** : voir le tableau ci-dessous.
+- **Torrents** (qBittorrent) : ajout, pause, catégories, trackers, priorités des fichiers.
+- **Radarr** : bibliothèque, ajout de films, recherche, file d'attente et import manuel.
+- **Prowlarr** : indexeurs, recherche, synchronisation des applis.
+- **Plex** (lecture seule) : conseille la qualité de lecture film par film, pour ménager la batterie.
+
+Radarr et Prowlarr apparaissent seulement s'ils sont installés sur la seedbox.
+
+## Fichiers
 
 | Action | Comment |
 |---|---|
@@ -51,8 +71,14 @@ Seuls le serveur, le port et l'utilisateur sont retenus par le navigateur pour p
 
 ## Sécurité
 
-- Le serveur écoute uniquement sur `127.0.0.1` : personne d'autre sur ton réseau ne peut y accéder.
+- Sur le Mac, le serveur écoute uniquement sur `127.0.0.1` : personne d'autre sur ton réseau ne peut y accéder.
 - Chaque requête doit porter un jeton propre à la session.
 - La suppression du dossier personnel ou de `/` est bloquée.
 
-Changer de port : variable d'environnement `SEEDBOX_UI_PORT` (ex. `set SEEDBOX_UI_PORT=9000`).
+- Version web : mot de passe haché (scrypt), clés d'accès (Face ID / Touch ID), blocage de 15 min après 5 échecs.
+
+Port de la version navigateur : variable d'environnement `SEEDBOX_UI_PORT` (ex. `export SEEDBOX_UI_PORT=9000`).
+
+## Licence
+
+[MIT](LICENSE). Icônes : [Lucide](https://lucide.dev), [licence ISC](static/LICENSE-lucide.txt).

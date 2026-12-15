@@ -10,9 +10,9 @@ mkdir -p "$SUPPORT" "$(dirname "$LOG")"
 alert() { osascript -e "display alert \"Seedbox UI\" message \"$1\" as critical" >/dev/null 2>&1; }
 notify() { osascript -e "display notification \"$1\" with title \"Seedbox UI\"" >/dev/null 2>&1; }
 
-# Dossier contenant app.py : à côté de l'appli, sinon l'emplacement iCloud connu
+# Dossier contenant app.py : à côté de l'appli, sinon dans ~/seedbox-ui
 APP_DIR=""
-for d in "$(dirname "$BUNDLE")" "$HOME/Library/Mobile Documents/com~apple~CloudDocs/App/seedbox-ui" "$HOME/seedbox-ui"; do
+for d in "$(dirname "$BUNDLE")" "$HOME/seedbox-ui"; do
   if [ -f "$d/app.py" ] && [ -f "$d/desktop.py" ]; then APP_DIR="$d"; break; fi
 done
 if [ -z "$APP_DIR" ]; then
