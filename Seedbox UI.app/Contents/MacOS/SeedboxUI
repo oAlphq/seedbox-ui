@@ -1,0 +1,58 @@
+#!/bin/bash
+# Lanceur de Seedbox UI : trouve le dossier de l'appli, prépare l'environnement Python
+# (hors iCloud, dans ~/Library/Application Support) puis ouvre la fenêtre.
+BUNDLE="$(cd "$(dirname "$0")/../.." && pwd)"
+SUPPORT="$HOME/Library/Application Support/SeedboxUI"
+VENV="$SUPPORT/venv"
+LOG="$HOME/Library/Logs/SeedboxUI.log"
+mkdir -p "$SUPPORT" "$(dirname "$LOG")"
+
+alert() { osascript -e "display alert \"Seedbox UI\" message \"$1\" as critical" >/dev/null 2>&1; }
+notify() { osascript -e "display notification \"$1\" with title \"Seedbox UI\"" >/dev/null 2>&1; }
+
+# Dossier contenant app.py : à côté de l'appli, sinon l'emplacement iCloud connu
+APP_DIR=""
+for d in "$(dirname "$BUNDLE")" "$HOME/Library/Mobile Documents/com~apple~CloudDocs/App/seedbox-ui" "$HOME/seedbox-ui"; do
+  if [ -f "$d/app.py" ] && [ -f "$d/desktop.py" ]; then APP_DIR="$d"; break; fi
+done
+if [ -z "$APP_DIR" ]; then
+  alert "Dossier seedbox-ui introuvable. Garde l'appli dans le dossier seedbox-ui (tu peux la mettre dans le Dock)."
+  exit 1
+fi
+
+# Python 3 : les applis lancées depuis le Finder n'ont pas le PATH du Terminal
+PY=""
+for p in /Library/Frameworks/Python.framework/Versions/Current/bin/python3 /opt/homebrew/bin/python3 /usr/local/bin/python3; do
+  [ -x "$p" ] && { PY="$p"; break; }
+done
+if [ -z "$PY" ] && xcode-select -p >/dev/null 2>&1 && [ -x /usr/bin/python3 ]; then PY=/usr/bin/python3; fi
+if [ -z "$PY" ]; then
+  alert "Python 3 est introuvable. Installe-le depuis python.org (macOS), puis relance Seedbox UI."
+  open "https://www.python.org/downloads/macos/"
+  exit 1
+fi
+
+# Installation / mise à jour des dépendances si besoin (ou si requirements.txt a changé)
+REQ_SUM="$(shasum "$APP_DIR/requirements.txt" 2>/dev/null | cut -d' ' -f1)"
+if [ "$(cat "$SUPPORT/requirements.sum" 2>/dev/null)" != "$REQ_SUM" ] \
+   || ! "$VENV/bin/python" -c "import webview, flask, paramiko" >/dev/null 2>&1; then
+  notify "Installation / mise à jour en cours (1 à 2 minutes)…"
+  { echo "=== Installation $(date) avec $PY"; } >>"$LOG"
+  if ! { [ -x "$VENV/bin/python" ] || "$PY" -m venv "$VENV"; } >>"$LOG" 2>&1 \
+     || ! "$VENV/bin/python" -m pip install -q --upgrade pip >>"$LOG" 2>&1 \
+     || ! "$VENV/bin/python" -m pip install -q -r "$APP_DIR/requirements.txt" >>"$LOG" 2>&1; then
+    alert "L'installation a échoué. Détails dans ~/Library/Logs/SeedboxUI.log"
+    exit 1
+  fi
+  echo "$REQ_SUM" > "$SUPPORT/requirements.sum"
+  notify "Installation terminée."
+fi
+
+export SEEDBOX_UI_ICON="$BUNDLE/Contents/Resources/AppIcon.icns"
+echo "=== Démarrage $(date)" >>"$LOG"
+"$VENV/bin/python" "$APP_DIR/desktop.py" >>"$LOG" 2>&1
+code=$?
+if [ $code -ne 0 ]; then
+  alert "Seedbox UI s'est arrêté de façon inattendue. Détails dans ~/Library/Logs/SeedboxUI.log"
+fi
+exit $code

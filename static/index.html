@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Seedbox UI">
+<link rel="manifest" href="static/manifest.webmanifest">
+<link rel="apple-touch-icon" href="static/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="static/icon-192.png">
+<title>Seedbox UI</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --panel2: #1e222b; --line: #2a2f3a;
+    --text: #e6e8ee; --muted: #8b93a7; --accent: #4f8cff; --accent2: #3a6fd8;
+    --danger: #e5484d; --ok: #30a46c; --sel: #1f3358;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  button, input { font: inherit; color: inherit; }
+  button { background: var(--panel2); border: 1px solid var(--line); border-radius: 7px; padding: 6px 11px; cursor: pointer; white-space: nowrap; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: .4; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover { background: var(--accent2); }
+  button.danger:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); }
+  input[type=text], input[type=password], input[type=number] { background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; width: 100%; }
+  input:focus { outline: none; border-color: var(--accent); }
+  .hidden { display: none !important; }
+
+  /* Connexion */
+  #login { max-width: 400px; margin: 9vh auto; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 28px; }
+  #login h1 { margin: 0 0 4px; font-size: 20px; }
+  #login p.sub { margin: 0 0 20px; color: var(--muted); }
+  #login label { display: block; margin: 12px 0 5px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  #login .row { display: flex; gap: 10px; }
+  #login .row > div:first-child { flex: 1; } #login .row > div:last-child { width: 90px; }
+  #login button.primary { width: 100%; margin-top: 20px; padding: 10px; }
+  #login .hint { font-size: 12px; color: var(--muted); margin-top: 14px; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-top: 14px; }
+  .err { color: var(--danger); margin-top: 12px; min-height: 1em; }
+
+  /* App */
+  header { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 5; }
+  header .logo { font-weight: 650; }
+  header .who { color: var(--muted); font-size: 13px; margin-left: auto; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px; border-bottom: 1px solid var(--line); align-items: center; }
+  .toolbar .sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
+  .toolbar input[type=text] { flex: 1; min-width: 120px; max-width: 220px; padding: 6px 10px; margin-left: auto; }
+  .crumbs { padding: 10px 16px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px; align-items: center; }
+  .crumbs a { color: var(--text); text-decoration: none; padding: 2px 6px; border-radius: 5px; cursor: pointer; }
+  .crumbs a:hover { background: var(--panel2); }
+  main { padding: 0 16px 80px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { z-index: 2; text-align: left; color: var(--muted); font-weight: 500; font-size: 12px; padding: 8px; border-bottom: 1px solid var(--line); cursor: pointer; user-select: none; position: sticky; top: var(--hdr, 53px); background: var(--bg); }
+  td { padding: 7px 8px; border-bottom: 1px solid #1c2029; }
+  tr.item:hover td { background: var(--panel); }
+  tr.item.sel td { background: var(--sel); }
+  td.name { cursor: pointer; word-break: break-all; }
+  td.name .ico { display: inline-block; width: 22px; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  td.muted { color: var(--muted); white-space: nowrap; font-size: 13px; }
+  .empty { text-align: center; color: var(--muted); padding: 50px; }
+
+  #drop { position: fixed; inset: 0; background: rgba(79,140,255,.15); border: 3px dashed var(--accent); display: flex; align-items: center; justify-content: center; font-size: 22px; z-index: 20; pointer-events: none; }
+  #transfers { position: fixed; right: 16px; bottom: 16px; width: 340px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; z-index: 15; max-height: 45vh; overflow: auto; }
+  #transfers .t { margin: 6px 0; font-size: 13px; }
+  #transfers .bar { height: 5px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 4px; }
+  #transfers .bar > div { height: 100%; background: var(--accent); width: 0; transition: width .2s; }
+  #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--panel2); border: 1px solid var(--line); padding: 9px 16px; border-radius: 8px; z-index: 30; }
+  #toast.bad { border-color: var(--danger); }
+
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 20px; min-width: 360px; max-width: 90vw; }
+  dialog::backdrop { background: rgba(0,0,0,.55); }
+  dialog h3 { margin: 0 0 12px; }
+  dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  dialog pre { background: var(--bg); padding: 12px; border-radius: 8px; max-height: 60vh; overflow: auto; white-space: pre-wrap; font-size: 12px; margin: 0; }
+  /* Touch ID */
+  #tidBox { text-align: center; margin-bottom: 6px; }
+  #tidBtn { width: 100%; padding: 14px; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  #tidBtn svg { width: 26px; height: 26px; }
+  #tidBox .or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; margin: 18px 0 4px; }
+  #tidBox .or::before, #tidBox .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  #login label.chk { display: flex; text-transform: none; letter-spacing: 0; font-size: 13px; margin: 14px 0 0; }
+  a.link { color: var(--muted); font-size: 12px; cursor: pointer; text-decoration: underline; }
+  a.link:hover { color: var(--text); }
+
+  /* Onglets */
+  .tabs { display: flex; gap: 4px; margin-left: 18px; background: var(--bg); padding: 3px; border-radius: 9px; border: 1px solid var(--line); }
+  .tabs button { border: none; background: transparent; padding: 5px 14px; border-radius: 6px; color: var(--muted); }
+  .tabs button.active { background: var(--panel2); color: var(--text); box-shadow: 0 0 0 1px var(--line); }
+  .tabs button:hover:not(.active) { color: var(--text); }
+
+  /* Torrents */
+  .card { max-width: 420px; margin: 7vh auto; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 28px; }
+  .card h2 { margin: 0 0 4px; font-size: 19px; }
+  .card p.sub { margin: 0 0 18px; color: var(--muted); }
+  .card label.f { display: block; margin: 12px 0 5px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .card button.primary { width: 100%; margin-top: 20px; padding: 10px; }
+  .card .hint { font-size: 12px; color: var(--muted); margin-top: 14px; }
+  .chk { display: flex; gap: 7px; align-items: center; color: var(--muted); font-size: 13px; margin-top: 12px; }
+  .qb-layout { display: flex; gap: 0; align-items: flex-start; }
+  .qb-side { width: 190px; flex: none; padding: 12px 10px 12px 16px; position: sticky; top: var(--hdr, 53px); }
+  .qb-side h4 { margin: 14px 8px 6px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; font-weight: 500; }
+  .qb-side a { display: flex; justify-content: space-between; padding: 6px 9px; border-radius: 7px; color: var(--text); text-decoration: none; cursor: pointer; font-size: 13px; }
+  .qb-side a:hover { background: var(--panel); }
+  .qb-side a.active { background: var(--sel); }
+  .qb-side a span:last-child { color: var(--muted); font-size: 12px; }
+  .qb-main { flex: 1; min-width: 0; padding-right: 16px; padding-bottom: 40px; }
+  .qb-stats { margin-left: auto; display: flex; gap: 14px; align-items: center; color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .qb-stats b { color: var(--text); font-weight: 500; }
+  .qb-stats .dl b { color: var(--accent); } .qb-stats .ul b { color: var(--ok); }
+  .prog { position: relative; height: 16px; background: var(--line); border-radius: 4px; overflow: hidden; min-width: 90px; }
+  .prog > div { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
+  .prog.done > div { background: var(--ok); } .prog.paused > div { background: #4b5263; } .prog.err > div { background: var(--danger); }
+  .prog span { position: relative; display: block; text-align: center; font-size: 11px; line-height: 16px; color: #fff; }
+  .st { font-size: 12px; white-space: nowrap; }
+  .st.dl { color: var(--accent); } .st.up { color: var(--ok); } .st.pause { color: var(--muted); } .st.err { color: var(--danger); } .st.chk { color: #f5a524; }
+  td.tname { overflow-wrap: anywhere; cursor: default; }
+  table.qfit { table-layout: fixed; width: 100%; }
+  table.qfit th { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  table.qfit td { overflow: hidden; text-overflow: ellipsis; }
+  table.qfit .prog { min-width: 0; }
+  .tcat { color: var(--text); opacity: .75; }
+  td.tname small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+  #qbTable th { top: var(--hdr, 53px); }
+  #qbDetail { border: 1px solid var(--line); border-radius: 10px; margin-top: 14px; background: var(--panel); }
+  #qbDetail .dtabs { display: flex; gap: 4px; padding: 8px; border-bottom: 1px solid var(--line); align-items: center; }
+  #qbDetail .dtabs button { border: none; background: transparent; color: var(--muted); }
+  #qbDetail .dtabs button.active { background: var(--panel2); color: var(--text); }
+  #qbDetail .dbody { padding: 12px 14px; max-height: 340px; overflow: auto; }
+  .kv { display: grid; grid-template-columns: 150px 1fr 150px 1fr; gap: 6px 14px; font-size: 13px; }
+  .kv div:nth-child(odd) { color: var(--muted); }
+  .kv div { word-break: break-all; }
+  select { background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px; color: var(--text); font: inherit; }
+  textarea { background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; width: 100%; color: var(--text); font: inherit; font-size: 13px; resize: vertical; }
+  textarea:focus, select:focus { outline: none; border-color: var(--accent); }
+  dialog label.f { display: block; margin: 12px 0 5px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  button.on { border-color: var(--accent); color: var(--accent); }
+
+  /* Fenêtre large (fiches) */
+  dialog#sheet { width: min(1040px, 94vw); max-height: 90vh; padding: 0; display: none; flex-direction: column; overflow: hidden; }
+  dialog#sheet[open] { display: flex; }
+  .sheet-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .sheet-head h3 { margin: 0; flex: 1; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sheet-body { padding: 18px; overflow: auto; }
+  .badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+  .badge.ok { color: var(--ok); border-color: rgba(48,164,108,.5); } .badge.err { color: var(--danger); border-color: rgba(229,72,77,.5); }
+  .badge.dl { color: var(--accent); border-color: rgba(79,140,255,.5); } .badge.warn { color: #f5a524; border-color: rgba(245,165,36,.5); }
+  .switch { position: relative; width: 34px; height: 19px; flex: none; display: inline-block; vertical-align: middle; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch span { position: absolute; inset: 0; background: var(--line); border-radius: 999px; cursor: pointer; transition: .15s; }
+  .switch span::before { content: ""; position: absolute; width: 15px; height: 15px; left: 2px; top: 2px; background: #fff; border-radius: 50%; transition: .15s; }
+  .switch input:checked + span { background: var(--accent); } .switch input:checked + span::before { transform: translateX(15px); }
+
+
+  /* Onglets : icône + libellé */
+  .tabs button i { font-style: normal; margin-right: 6px; }
+  #btnLogout .ico { display: none; }
+
+
+  /* Menu « ⋯ » (feuille d'actions iOS) — masqué sur grand écran */
+  .m-dots { display: none; }
+  #actsheet { position: fixed; inset: 0; z-index: 60; display: none; }
+  #actsheet.open { display: block; }
+  #actsheet .bg { position: absolute; inset: 0; background: rgba(0,0,0,.45); animation: fadein .18s; }
+  #actsheet .box { position: absolute; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); animation: slideup .22s cubic-bezier(.2,.8,.2,1); }
+  #actsheet .grp { background: rgba(37,41,51,.96); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-radius: 14px; overflow: hidden; margin-top: 8px; }
+  #actsheet .grp button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; border: none; border-radius: 0; background: transparent;
+                           padding: 16px; font-size: 18px; color: var(--accent); border-top: 1px solid rgba(255,255,255,.08); }
+  #actsheet .grp button:first-child { border-top: none; }
+  #actsheet .grp button:disabled { color: var(--muted); opacity: .45; }
+  #actsheet .grp button.danger { color: var(--danger); }
+  #actsheet .grp button.cancel { font-weight: 600; }
+  #actsheet .ttl { padding: 12px 16px; text-align: center; color: var(--muted); font-size: 13px; }
+  @keyframes slideup { from { transform: translateY(110%); } to { transform: none; } }
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+  @media (max-width: 760px) {
+    /* Aucun débordement ni zoom : la page ne bouge plus sur les côtés */
+    html, body { max-width: 100%; overflow-x: hidden; overscroll-behavior-x: none; }
+    body { -webkit-tap-highlight-color: transparent; }
+    button, .tabs, .qb-side a, .ar-side a, .pcard, header { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    input, select, textarea { font-size: 16px !important; }   /* < 16 px = Safari zoome tout seul */
+    main, .qb-main, .ar-main, #app { max-width: 100vw; overflow-x: hidden; }
+    /* Barres d'outils : actions principales + « ⋯ » + recherche pleine largeur */
+    .toolbar { flex-wrap: wrap !important; overflow: visible !important; row-gap: 8px; }
+    .toolbar .m-more { display: none !important; }
+    .toolbar .m-dots { display: inline-flex; margin-left: auto; font-size: 18px; padding: 6px 14px; }
+    .toolbar input[type=text] { order: 99; flex: 1 1 100% !important; width: 100% !important; max-width: none !important; min-width: 0 !important; margin-left: 0 !important; }
+    .toolbar select { flex: 1 1 40%; min-width: 0; max-width: none !important; }
+    dialog#sheet[open] { animation: slideup .25s cubic-bezier(.2,.8,.2,1); }
+    .pcard:active, .px-ep:active, tr.item:active { opacity: .7; }
+  }
+
+  /* ====================================================================== iPhone / petit écran */
+  @media (max-width: 760px) {
+    body { font-size: 15px; -webkit-text-size-adjust: 100%; padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+    button { padding: 8px 12px; }
+    header { padding: calc(8px + env(safe-area-inset-top)) 12px 8px; gap: 8px; }
+    header .who, #btnDeploy { display: none; }
+    #btnLogout .lbl { display: none; } #btnLogout .ico { display: inline; }
+    header .logo { flex: 1; }
+    /* barre d'onglets en bas, comme une appli iOS */
+    .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; margin: 0; border-radius: 0; border: none; border-top: 1px solid var(--line);
+            background: rgba(23,26,33,.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); justify-content: space-around; }
+    .tabs button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 6px; font-size: 10.5px; flex: 1; box-shadow: none !important; background: transparent !important; }
+    .tabs button i { margin: 0; font-size: 21px; line-height: 1.1; filter: grayscale(.6); opacity: .7; }
+    .tabs button.active { color: var(--accent); }
+    .tabs button.active i { filter: none; opacity: 1; }
+    /* barres d'outils : défilement horizontal */
+    .toolbar { flex-wrap: nowrap; overflow-x: auto; padding: 8px 12px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .toolbar::-webkit-scrollbar { display: none; }
+    .toolbar .sep { display: none; }
+    .toolbar > * { flex: none; }
+    .toolbar input[type=text] { min-width: 150px; margin-left: 0 !important; }
+    .qb-stats, .ar-stats { display: none; }
+    .crumbs { padding: 8px 12px; font-size: 14px; overflow-x: auto; flex-wrap: nowrap; white-space: nowrap; }
+    main { padding: 0 8px 20px; }
+    /* barres latérales → rangée de puces */
+    .qb-layout, .ar-layout { flex-direction: column; }
+    .qb-side, .ar-side { position: static; width: auto; display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px; scrollbar-width: none; align-self: stretch; }
+    .qb-side::-webkit-scrollbar, .ar-side::-webkit-scrollbar { display: none; }
+    .qb-side h4, .ar-side h4 { display: none; }
+    .qb-side a, .ar-side a { flex: none; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; white-space: nowrap; gap: 6px; }
+    .qb-main, .ar-main { padding: 4px 8px 20px; width: 100%; }
+    td, th { padding: 8px 6px; }
+    th { top: var(--hdr, 53px); }
+    /* Fichiers : seulement nom + taille */
+    #filesTable th:nth-child(4), #filesTable td:nth-child(4), #filesTable th:nth-child(5), #filesTable td:nth-child(5) { display: none; }
+    #filesTable th:nth-child(3) { width: 80px !important; }
+    #filesTable td.name { font-size: 15px; }
+    /* Torrents : une carte par torrent */
+    #qbTable, #qbTable tbody { display: block; }
+    #qbTable thead, #qbTable colgroup { display: none; }
+    #qbTable tr.item { display: grid; grid-template-columns: 30px 1fr auto auto; grid-template-areas: "chk name name name" "chk prog prog prog" "chk state speed eta"; gap: 4px 10px; padding: 10px 6px; border-bottom: 1px solid #1c2029; }
+    #qbTable tr.item td { display: block; padding: 0; border: none; overflow: visible; background: transparent; }
+    #qbTable .c-chk { grid-area: chk; align-self: center; } #qbTable .c-name { grid-area: name; font-size: 14px; }
+    #qbTable .c-prog { grid-area: prog; } #qbTable .c-state { grid-area: state; align-self: center; }
+    #qbTable .c-speed { grid-area: speed; display: flex !important; gap: 8px; align-items: center; } #qbTable .c-eta { grid-area: eta; align-self: center; }
+    #qbTable .c-size, #qbTable .c-seeds, #qbTable .c-leechs, #qbTable .c-ratio, #qbTable .c-added { display: none !important; }
+    #qbTable tr.item.sel { background: var(--sel); border-radius: 10px; }
+    .kv { grid-template-columns: 110px 1fr; }
+    #qbDetail .dbody { max-height: none; }
+    /* fenêtres en plein écran */
+    dialog#sheet { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; border: none; }
+    .sheet-head { padding: calc(10px + env(safe-area-inset-top)) 14px 10px; }
+    .sheet-body { padding: 14px 14px calc(30px + env(safe-area-inset-bottom)); }
+    dialog#dlg { width: 92vw; min-width: 0; }
+    .mv-head { flex-direction: column; }
+    .mv-head .poster { width: 140px; align-self: center; }
+    .mv-head h2 { text-align: center; } .mv-sub { justify-content: center; }
+    .grid2, .formgrid { grid-template-columns: 1fr; gap: 4px 0; }
+    .grid2 > div:nth-child(odd) { margin-top: 8px; font-size: 12px; }
+    .formgrid .help { grid-column: 1; margin-top: 0; }
+    .posters { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+    .pcard .pmeta { padding: 6px 7px 8px; } .pcard .pt { font-size: 12px; } .pcard .ps { font-size: 11px; }
+    /* tableaux Radarr / Prowlarr : colonnes essentielles */
+    table.m-rdlist th:nth-child(4), table.m-rdlist td:nth-child(4), table.m-rdlist th:nth-child(5), table.m-rdlist td:nth-child(5),
+    table.m-rdlist th:nth-child(7), table.m-rdlist td:nth-child(7) { display: none; }
+    table.m-idx th:nth-child(3), table.m-idx td:nth-child(3), table.m-idx th:nth-child(5), table.m-idx td:nth-child(5),
+    table.m-idx th:nth-child(7), table.m-idx td:nth-child(7), table.m-idx th:nth-child(8), table.m-idx td:nth-child(8),
+    table.m-idx th:nth-child(9), table.m-idx td:nth-child(9), table.m-idx th:nth-child(4), table.m-idx td:nth-child(4) { display: none; }
+    table.m-res th:nth-child(2), table.m-res td:nth-child(2), table.m-res th:nth-child(4), table.m-res td:nth-child(4),
+    table.m-res th:nth-child(6), table.m-res td:nth-child(6), table.m-res th:nth-child(7), table.m-res td:nth-child(7),
+    table.m-res th:nth-child(8), table.m-res td:nth-child(8) { display: none; }
+    table.m-rel th:nth-child(2), table.m-rel td:nth-child(2), table.m-rel th:nth-child(4), table.m-rel td:nth-child(4),
+    table.m-rel th:nth-child(6), table.m-rel td:nth-child(6) { display: none; }
+    table.m-rdhist th:nth-child(4), table.m-rdhist td:nth-child(4), table.m-rdhist th:nth-child(5), table.m-rdhist td:nth-child(5),
+    table.m-pwhist th:nth-child(4), table.m-pwhist td:nth-child(4), table.m-pwhist th:nth-child(6), table.m-pwhist td:nth-child(6),
+    table.m-apps th:nth-child(4), table.m-apps td:nth-child(4) { display: none; }
+    /* file d'attente Radarr : cartes */
+    table.fit, table.fit tbody { display: block; } table.fit thead, table.fit colgroup { display: none; }
+    table.fit tr { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; padding: 10px 4px; border-bottom: 1px solid #1c2029; }
+    table.fit td { display: block; padding: 0 !important; border: none; }
+    table.fit td:nth-child(1) { grid-column: 1 / -1; } table.fit td:nth-child(2) { display: none; }
+    table.fit td:nth-child(3) { grid-column: 1 / -1; } table.fit td:nth-child(6) { grid-row: 3; grid-column: 2; }
+    table.fit td:nth-child(4), table.fit td:nth-child(5) { display: inline-block; grid-column: 1; }
+    #transfers { left: 8px; right: 8px; width: auto; bottom: calc(72px + env(safe-area-inset-bottom)); }
+    #toast { bottom: calc(76px + env(safe-area-inset-bottom)); max-width: 92vw; text-align: center; }
+    .card { margin: 4vh 12px; padding: 22px; }
+    #wlogin { margin-top: 10vh !important; }
+  }
+
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--muted); border-top-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -2px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- ========== Connexion ========== -->
+<section id="wlogin" class="hidden card" style="margin-top:12vh">
+  <div style="text-align:center"><img src="static/icon-192.png" alt="" style="width:72px;height:72px;border-radius:16px"></div>
+  <h2 style="text-align:center;margin-top:12px">Seedbox UI</h2>
+  <p class="sub" style="text-align:center" id="wWho"></p>
+  <button class="primary hidden" type="button" id="wPasskey" style="width:100%;padding:13px;font-size:15px;display:flex;gap:10px;align-items:center;justify-content:center">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 3H5a2 2 0 0 0-2 2v2M17 3h2a2 2 0 0 1 2 2v2M7 21H5a2 2 0 0 1-2-2v-2M17 21h2a2 2 0 0 0 2-2v-2"/><path d="M9 9v1M15 9v1M12 9v4h-1M9 16c1.7 1.3 4.3 1.3 6 0"/></svg>
+    <span>Se connecter avec Face ID / Touch ID</span></button>
+  <div id="wOr" class="hidden" style="display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:18px 0 4px"><span style="flex:1;height:1px;background:var(--line)"></span>ou<span style="flex:1;height:1px;background:var(--line)"></span></div>
+  <form id="wForm">
+    <label class="f">Mot de passe</label><input type="password" id="wPass" autocomplete="current-password" required>
+    <button class="primary" type="submit" id="wBtn">Se connecter</button>
+    <div class="err" id="wErr"></div>
+  </form>
+</section>
+
+<section id="login" class="hidden">
+  <h1>Seedbox UI</h1>
+  <p class="sub">Connexion SSH / SFTP à ta seedbox</p>
+  <div id="tidBox" class="hidden">
+    <button class="primary" type="button" id="tidBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 11c0 3.5-.6 6.4-1.8 8.6"/><path d="M8.6 9.6A3.6 3.6 0 0 1 15.6 11c0 1.6-.1 3.1-.4 4.5"/><path d="M5.8 8a7 7 0 0 1 13.2 3c0 1.1 0 2.2-.2 3.2"/><path d="M4.4 15.3c.4-1.4.6-2.8.6-4.3a7 7 0 0 1 .5-2.7"/><path d="M14.6 18.4c-.3.9-.7 1.8-1.1 2.6"/><path d="M8.4 20.4c.6-1.3 1-2.7 1.3-4.1"/><path d="M7.2 4.6A9 9 0 0 1 21 11"/></svg>
+      <span id="tidLabel">Se connecter avec Touch ID</span>
+    </button>
+    <div style="margin-top:8px;font-size:12px;color:var(--muted)"><span id="tidWho"></span> · <a class="link" id="tidForget">Oublier</a></div>
+    <div class="or">ou avec le mot de passe</div>
+  </div>
+  <form id="loginForm">
+    <div class="row">
+      <div><label>Serveur</label><input type="text" id="host" placeholder="ex. ton-serveur.usbx.me" required></div>
+      <div><label>Port</label><input type="number" id="port" value="22"></div>
+    </div>
+    <label>Utilisateur</label><input type="text" id="username" required autocomplete="username">
+    <label>Mot de passe</label><input type="password" id="password" autocomplete="current-password">
+    <details><summary>Utiliser une clé SSH à la place</summary>
+      <label>Chemin de la clé privée</label><input type="text" id="keyPath" placeholder="ex. ~/.ssh/id_ed25519">
+      <div class="hint">Le champ mot de passe sert alors de phrase de passe de la clé (laisser vide sinon).</div>
+    </details>
+    <label class="chk hidden" id="rememberRow"><input type="checkbox" id="remember" checked> <span id="rememberLabel">Se souvenir et déverrouiller avec Touch ID</span></label>
+    <button class="primary" type="submit" id="loginBtn">Se connecter</button>
+    <div class="err" id="loginErr"></div>
+    <div class="hint">Les infos SSH UltraCC se trouvent dans ton tableau de bord UltraCC, rubrique « Connection details ». Le mot de passe n'est enregistré que si tu coches « Se souvenir », dans le Trousseau macOS.</div>
+  </form>
+</section>
+
+<!-- ========== Gestionnaire ========== -->
+<section id="app" class="hidden">
+  <header>
+    <span class="logo">Seedbox UI</span>
+    <nav class="tabs">
+      <button data-tab="files" class="active"><i>📁</i><span>Fichiers</span></button>
+      <button data-tab="torrents"><i>🧲</i><span>Torrents</span></button>
+    </nav>
+    <span class="who" id="who"></span>
+    <button id="btnDeploy" class="hidden" title="Installer Seedbox UI sur la seedbox pour y accéder depuis l'iPhone">📱 Installer sur la seedbox</button>
+    <button id="btnSecurity" class="hidden" title="Sécurité : Face ID, sessions">⚙︎</button>
+    <button id="btnLogout" title="Déconnexion"><span class="lbl">Déconnexion</span><span class="ico">⏻</span></button>
+  </header>
+  <div id="filesView" class="view">
+  <div class="toolbar">
+    <button id="btnUp" title="Dossier parent (Retour arrière)">⬆ Parent</button>
+    <button id="btnHome" title="Dossier personnel">⌂</button>
+    <button id="btnRefresh" title="Actualiser (F5)">⟳</button>
+    <span class="sep"></span>
+    <button id="btnUpload">⤒ Envoyer</button>
+    <button id="btnMkdir">＋ Dossier</button>
+    <span class="sep"></span>
+    <button id="btnDownload" disabled>⤓ Télécharger</button>
+    <button id="btnRename" disabled>Renommer</button>
+    <button id="btnMove" disabled>Déplacer</button>
+    <button id="btnExtract" disabled>Extraire</button>
+    <button id="btnDelete" class="danger" disabled>Supprimer</button>
+    <button id="btnAddTorrent" class="hidden" title="Ajouter ce .torrent à qBittorrent">🧲 Ajouter au client</button>
+    <span class="sep"></span>
+    <button id="btnUsage" title="Taille du dossier et quota">Espace disque</button>
+    <label style="display:flex;gap:5px;align-items:center;color:var(--muted);font-size:13px"><input type="checkbox" id="chkHidden"> Fichiers cachés</label>
+    <input type="text" id="filter" placeholder="Filtrer…">
+  </div>
+  <div class="crumbs" id="crumbs"></div>
+  <main>
+    <table id="filesTable">
+      <thead><tr>
+        <th style="width:28px"><input type="checkbox" id="chkAll"></th>
+        <th data-sort="name">Nom</th>
+        <th data-sort="size" class="num" style="width:110px">Taille</th>
+        <th data-sort="mtime" style="width:160px">Modifié</th>
+        <th style="width:110px">Droits</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="empty hidden" id="empty">Dossier vide</div>
+  </main>
+  <input type="file" id="fileInput" multiple class="hidden">
+  </div>
+
+  <!-- ========== Torrents (qBittorrent) ========== -->
+  <div id="torrentsView" class="view hidden">
+    <div class="card hidden" id="qbLogin">
+      <h2>qBittorrent</h2>
+      <p class="sub">Connexion au client torrent de ta seedbox</p>
+      <form id="qbForm">
+        <label class="f">Utilisateur</label><input type="text" id="qbUser" autocomplete="username">
+        <label class="f">Mot de passe qBittorrent</label><input type="password" id="qbPass" autocomplete="current-password">
+        <label class="chk" id="qbRememberRow"><input type="checkbox" id="qbRemember" checked> Se souvenir (Trousseau macOS)</label>
+        <details><summary>Avancé</summary>
+          <label class="f">Port de l'interface web (auto si vide)</label><input type="number" id="qbPort" placeholder="auto">
+        </details>
+        <button class="primary" type="submit" id="qbBtn">Se connecter</button>
+        <div class="err" id="qbErr"></div>
+        <div class="hint">Le mot de passe qBittorrent est indiqué dans ton tableau de bord Ultra.cc (il peut être différent du mot de passe SSH).</div>
+      </form>
+    </div>
+    <div class="card hidden" id="qbWait" style="text-align:center"><span class="spinner"></span> Connexion à qBittorrent…</div>
+
+    <div id="qbApp" class="hidden">
+      <div class="toolbar">
+        <button id="qbAdd" class="primary">＋ Ajouter</button>
+        <span class="sep"></span>
+        <button id="qbStart" disabled>▶ Démarrer</button>
+        <button id="qbStop" disabled>⏸ Pause</button>
+        <button id="qbRecheck" disabled>Revérifier</button>
+        <button id="qbCat" disabled>Catégorie</button>
+        <button id="qbOpen" disabled title="Ouvrir le dossier dans l'onglet Fichiers">📁 Ouvrir</button>
+        <button id="qbDelete" class="danger" disabled>Supprimer</button>
+        <span class="sep"></span>
+        <button id="qbTurtle" title="Limites de vitesse alternatives">🐢</button>
+        <div class="qb-stats">
+          <span class="dl">↓ <b id="qbDl">0</b></span>
+          <span class="ul">↑ <b id="qbUl">0</b></span>
+          <span id="qbFree"></span>
+        </div>
+        <input type="text" id="qbFilter" placeholder="Filtrer…" style="margin-left:10px">
+      </div>
+      <div class="qb-layout">
+        <aside class="qb-side" id="qbSide"></aside>
+        <div class="qb-main">
+          <table id="qbTable" class="qfit">
+            <colgroup><col style="width:28px"><col><col style="width:86px"><col style="width:108px"><col style="width:112px"><col style="width:96px"><col style="width:72px"><col style="width:72px"><col style="width:68px"><col style="width:52px"><col style="width:72px"></colgroup>
+            <thead><tr>
+              <th><input type="checkbox" id="qbAll"></th>
+              <th data-qsort="name" title="Nom · catégorie · tracker">Nom</th>
+              <th data-qsort="size" class="num">Taille</th>
+              <th data-qsort="progress">Progression</th>
+              <th data-qsort="state">État</th>
+              <th data-qsort="dlspeed" class="num" title="Vitesse de réception (↓) et d'envoi (↑) — trie par réception">Vitesse</th>
+              <th data-qsort="num_seeds" class="num" title="Seeders connectés (total dans l'essaim)">Seeds</th>
+              <th data-qsort="num_leechs" class="num" title="Leechers connectés (total dans l'essaim)">Leechs</th>
+              <th data-qsort="eta" class="num">Reste</th>
+              <th data-qsort="ratio" class="num">Ratio</th>
+              <th data-qsort="added_on">Ajouté</th>
+            </tr></thead>
+            <tbody id="qbRows"></tbody>
+          </table>
+          <div class="empty hidden" id="qbEmpty">Aucun torrent</div>
+          <div id="qbDetail" class="hidden">
+            <div class="dtabs">
+              <button data-d="general" class="active">Général</button>
+              <button data-d="files">Fichiers</button>
+              <button data-d="trackers">Trackers</button>
+              <span id="qbDetailName" style="margin-left:auto;color:var(--muted);font-size:12px;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+            </div>
+            <div class="dbody" id="qbDetailBody"></div>
+          </div>
+        </div>
+      </div>
+      <input type="file" id="qbFileInput" accept=".torrent" multiple class="hidden">
+    </div>
+  </div>
+</section>
+
+<div id="drop" class="hidden">Dépose tes fichiers pour les envoyer</div>
+<div id="transfers" class="hidden"></div>
+<div id="toast" class="hidden"></div>
+<div id="actsheet"><div class="bg"></div><div class="box"></div></div>
+
+<dialog id="sheet"><div class="sheet-head"><h3 id="sheetTitle"></h3><button id="sheetClose" title="Fermer (Échap)">✕</button></div><div class="sheet-body" id="sheetBody"></div></dialog>
+
+<dialog id="dlg">
+  <h3 id="dlgTitle"></h3>
+  <div id="dlgBody"></div>
+  <div class="actions"><button id="dlgCancel">Annuler</button><button class="primary" id="dlgOk">OK</button></div>
+</dialog>
+
+<script>
+// Version web : l'appli est servie sous /seedboxui ; on préfixe toutes les adresses /api et /static
+const BASE = window.SEEDBOX_BASE || '';
+const SERVER_MODE = window.SEEDBOX_MODE === 'server';
+if (BASE) {
+  const withBase = u => (typeof u === 'string' && u.startsWith('/') && !u.startsWith(BASE + '/')) ? BASE + u : u;
+  const _fetch = window.fetch.bind(window);
+  window.fetch = (u, o) => _fetch(withBase(u), o);
+  const _open = XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open = function (m, u, ...rest) { return _open.call(this, m, withBase(u), ...rest); };
+  window.__withBase = withBase;
+}
+const $ = s => document.querySelector(s);
+let TOKEN = null, INFO = null, CWD = null, ITEMS = [], SEL = new Set();
+let SORT = { key: 'name', dir: 1 };
+
+// ---------- utilitaires ----------
+function fmtSize(b) {
+  if (b == null) return '—';
+  const u = ['o','Ko','Mo','Go','To']; let i = 0;
+  while (b >= 1024 && i < u.length - 1) { b /= 1024; i++; }
+  return (i ? b.toFixed(b < 10 ? 2 : 1) : b) + ' ' + u[i];
+}
+const fmtDate = t => t ? new Date(t * 1000).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '';
+const esc = s => s.replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const base = p => p.split('/').filter(Boolean).pop() || '/';
+function icon(it) {
+  if (it.type === 'dir') return '📁';
+  const n = it.name.toLowerCase();
+  if (/\.(mkv|mp4|avi|mov|m4v|ts|wmv)$/.test(n)) return '🎬';
+  if (/\.(mp3|flac|m4a|wav|ogg|aac)$/.test(n)) return '🎵';
+  if (/\.(rar|zip|7z|tar|gz|tgz|bz2|xz|r\d\d)$/.test(n)) return '🗜️';
+  if (/\.(jpg|jpeg|png|gif|webp)$/.test(n)) return '🖼️';
+  if (/\.(srt|ass|sub|nfo|txt|log|md)$/.test(n)) return '📄';
+  if (/\.torrent$/.test(n)) return '🧲';
+  return '📄';
+}
+let toastT;
+function toast(msg, bad = false) {
+  const t = $('#toast'); t.textContent = msg; t.className = bad ? 'bad' : '';
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), bad ? 6000 : 2500);
+}
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, { ...opts, headers: { 'Content-Type': 'application/json', 'X-Token': TOKEN || '', ...(opts.headers || {}) } });
+  let data = {}; try { data = await res.json(); } catch {}
+  if (res.status === 401 && TOKEN) { showLogin(data.error); throw new Error(data.error); }
+  if (!res.ok) throw new Error(data.error || ('Erreur ' + res.status));
+  return data;
+}
+const post = (path, body) => api(path, { method: 'POST', body: JSON.stringify(body) });
+
+// boîte de dialogue générique : renvoie la valeur saisie / true, ou null si annulé
+function dialog(title, html, { okText = 'OK', danger = false, input = null, noCancel = false, collect = null } = {}) {
+  return new Promise(resolve => {
+    $('#dlgTitle').textContent = title;
+    $('#dlgBody').innerHTML = html + (input !== null ? `<input type="text" id="dlgInput" style="margin-top:8px">` : '');
+    const ok = $('#dlgOk'); ok.textContent = okText;
+    ok.style.background = danger ? 'var(--danger)' : ''; ok.style.borderColor = danger ? 'var(--danger)' : '';
+    $('#dlgCancel').classList.toggle('hidden', noCancel);
+    const d = $('#dlg'); d.showModal();
+    const inp = $('#dlgInput');
+    if (inp) { inp.value = input; inp.focus(); const dot = input.lastIndexOf('.'); inp.setSelectionRange(0, dot > 0 ? dot : input.length); }
+    const done = v => { d.close(); ok.onclick = $('#dlgCancel').onclick = null; resolve(v); };
+    ok.onclick = () => done(collect ? collect() : inp ? inp.value.trim() || null : true);
+    $('#dlgCancel').onclick = () => done(null);
+    d.onkeydown = e => { if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') { e.preventDefault(); ok.click(); } };
+    d.oncancel = e => { e.preventDefault(); done(null); };
+  });
+}
+
+// ---------- connexion ----------
+let TID_AUTO = true;   // proposer Touch ID automatiquement au lancement de l'appli (une fois)
+function showLogin(err = '') {
+  TOKEN = null;
+  if (SERVER_MODE) { location.reload(); return; }
+  $('#app').classList.add('hidden'); $('#login').classList.remove('hidden');
+  $('#loginErr').textContent = err || '';
+  try {
+    const saved = JSON.parse(localStorage.getItem('seedboxui') || '{}');
+    if (saved.host) { $('#host').value = saved.host; $('#port').value = saved.port || 22; $('#username').value = saved.username || ''; $('#keyPath').value = saved.key_path || ''; $('#password').focus(); }
+  } catch {}
+  checkTouchId(TID_AUTO && !err);
+  TID_AUTO = false;
+}
+const loginFields = () => ({ host: $('#host').value, port: $('#port').value || 22, username: $('#username').value });
+async function checkTouchId(autoStart = false) {
+  const f = loginFields();
+  let r = {};
+  try { r = await fetch('/api/touchid?' + new URLSearchParams(f)).then(x => x.json()); } catch {}
+  $('#rememberRow').classList.toggle('hidden', !r.keychain);
+  $('#rememberLabel').textContent = r.available ? 'Se souvenir et déverrouiller avec Touch ID' : 'Se souvenir (Trousseau macOS)';
+  const show = !!(r.saved && r.keychain);
+  $('#tidBox').classList.toggle('hidden', !show);
+  $('#tidLabel').textContent = r.available ? 'Se connecter avec Touch ID' : 'Se connecter (mot de passe enregistré)';
+  $('#tidWho').textContent = `${f.username}@${f.host}`;
+  if (show && autoStart) $('#tidBtn').click();
+}
+function onConnected(r, body) {
+  TOKEN = r.token; INFO = r.info;
+  try { localStorage.setItem('seedboxui', JSON.stringify({ host: body.host, port: body.port, username: body.username, key_path: body.key_path || '' })); } catch {}
+  $('#password').value = '';
+  showApp(); go(localStorage.getItem('seedboxui_cwd') || INFO.home, true);
+  if (localStorage.getItem('seedboxui_tab') === 'torrents') switchTab('torrents');
+  if (window.arrInit) arrInit();
+}
+$('#tidBtn').onclick = async () => {
+  const body = loginFields();
+  const b = $('#tidBtn'); b.disabled = true; $('#tidLabel').textContent = 'Pose ton doigt sur Touch ID…'; $('#loginErr').textContent = '';
+  try {
+    const res = await fetch('/api/connect_touchid', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const r = await res.json();
+    if (!res.ok) throw new Error(r.error || 'Échec');
+    onConnected(r, body);
+  } catch (e) { $('#loginErr').textContent = e.message; }
+  b.disabled = false; checkTouchId();
+};
+$('#tidForget').onclick = async () => {
+  await fetch('/api/forget', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(loginFields()) });
+  toast('Mot de passe retiré du Trousseau'); checkTouchId();
+};
+['host', 'port', 'username'].forEach(id => $('#' + id).addEventListener('change', () => checkTouchId()));
+function showApp() {
+  $('#login').classList.add('hidden'); $('#wlogin').classList.add('hidden'); $('#app').classList.remove('hidden');
+  $('#btnDeploy').classList.toggle('hidden', SERVER_MODE);
+  $('#btnSecurity').classList.toggle('hidden', !SERVER_MODE);
+  requestAnimationFrame(syncSticky);
+  $('#who').textContent = `${INFO.username}@${INFO.host}`;
+}
+$('#loginForm').onsubmit = async e => {
+  e.preventDefault();
+  const body = { host: $('#host').value, port: $('#port').value, username: $('#username').value, password: $('#password').value, key_path: $('#keyPath').value, remember: !$('#rememberRow').classList.contains('hidden') && $('#remember').checked };
+  $('#loginBtn').disabled = true; $('#loginBtn').innerHTML = '<span class="spinner"></span> Connexion…'; $('#loginErr').textContent = '';
+  try {
+    const r = await post('/api/connect', body);
+    delete body.password;
+    onConnected(r, body);
+    if (r.saved) toast('Mot de passe enregistré : Touch ID sera proposé la prochaine fois');
+  } catch (err) { $('#loginErr').textContent = err.message; }
+  $('#loginBtn').disabled = false; $('#loginBtn').textContent = 'Se connecter';
+};
+$('#btnLogout').onclick = async () => {
+  if (SERVER_MODE) { await fetch('/api/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); location.reload(); return; }
+  await fetch('/api/disconnect', { method: 'POST' }); QB.ok = false; switchTab('files'); if (window.arrReset) arrReset(); showLogin(); };
+
+// ---------- navigation ----------
+async function go(path, fallback = false) {
+  try {
+    const r = await api(`/api/list?path=${encodeURIComponent(path)}&hidden=${$('#chkHidden').checked ? 1 : 0}`);
+    CWD = r.path; ITEMS = r.items; SEL.clear(); $('#filter').value = '';
+    localStorage.setItem('seedboxui_cwd', CWD);
+    render();
+  } catch (e) { if (fallback && path !== INFO.home) return go(INFO.home); toast(e.message, true); }
+}
+const refresh = () => go(CWD);
+
+function render() {
+  // fil d'Ariane
+  const parts = CWD.split('/').filter(Boolean);
+  let acc = '', html = `<a data-p="/">/</a>`;
+  parts.forEach(p => { acc += '/' + p; html += `<span>›</span><a data-p="${esc(acc)}">${esc(p)}</a>`; });
+  $('#crumbs').innerHTML = html;
+  $('#crumbs').querySelectorAll('a').forEach(a => a.onclick = () => go(a.dataset.p));
+
+  const f = $('#filter').value.toLowerCase();
+  const list = ITEMS.filter(i => !f || i.name.toLowerCase().includes(f)).sort((a, b) => {
+    if (a.type !== b.type) return a.type === 'dir' ? -1 : 1;
+    const k = SORT.key, va = a[k], vb = b[k];
+    return (k === 'name' ? va.localeCompare(vb, 'fr', { numeric: true, sensitivity: 'base' }) : va - vb) * SORT.dir;
+  });
+  $('#rows').innerHTML = list.map(it => `
+    <tr class="item ${SEL.has(it.path) ? 'sel' : ''}" data-p="${esc(it.path)}">
+      <td><input type="checkbox" ${SEL.has(it.path) ? 'checked' : ''}></td>
+      <td class="name"><span class="ico">${icon(it)}</span>${esc(it.name)}</td>
+      <td class="num muted">${it.type === 'dir' ? '' : fmtSize(it.size)}</td>
+      <td class="muted">${fmtDate(it.mtime)}</td>
+      <td class="muted" style="font-family:monospace">${it.perm}</td>
+    </tr>`).join('');
+  $('#empty').classList.toggle('hidden', list.length > 0);
+  document.querySelectorAll('th[data-sort]').forEach(th => {
+    th.textContent = th.textContent.replace(/ [▲▼]$/, '') + (th.dataset.sort === SORT.key ? (SORT.dir > 0 ? ' ▲' : ' ▼') : '');
+  });
+  $('#rows').querySelectorAll('tr').forEach(tr => {
+    const it = ITEMS.find(i => i.path === tr.dataset.p);
+    tr.querySelector('input').onclick = e => { e.stopPropagation(); toggle(it.path, e.target.checked); };
+    tr.querySelector('.name').onclick = e => { e.stopPropagation(); open(it); };
+    tr.onclick = e => {
+      if (!(e.ctrlKey || e.metaKey)) SEL.clear();
+      toggle(it.path, !SEL.has(it.path) || !(e.ctrlKey || e.metaKey));
+    };
+  });
+  updateButtons();
+}
+function toggle(p, on) { on ? SEL.add(p) : SEL.delete(p); render(); }
+function selected() { return ITEMS.filter(i => SEL.has(i.path)); }
+function updateButtons() {
+  const s = selected(), n = s.length;
+  $('#btnDownload').disabled = n === 0;
+  $('#btnRename').disabled = n !== 1;
+  $('#btnMove').disabled = n === 0;
+  $('#btnDelete').disabled = n === 0;
+  $('#btnExtract').disabled = !(n === 1 && /\.(rar|zip|7z|tar|tgz|tar\.(gz|bz2|xz))$/i.test(s[0].name));
+  $('#chkAll').checked = n > 0 && n === ITEMS.length;
+  $('#btnAddTorrent').classList.toggle('hidden', !(n >= 1 && s.every(i => /\.torrent$/i.test(i.name))));
+}
+
+async function open(it) {
+  if (it.type === 'dir') return go(it.path);
+  if (/\.(nfo|txt|log|md|srt|ass|json|xml|ini|conf|sh|py|yml|yaml|cfg)$/i.test(it.name) && it.size < 512 * 1024) {
+    try {
+      const r = await api(`/api/preview?path=${encodeURIComponent(it.path)}`);
+      await dialog(it.name, `<pre>${esc(r.text)}</pre>`, { okText: 'Fermer', noCancel: true });
+    } catch (e) { toast(e.message, true); }
+    return;
+  }
+  download([it]);
+}
+
+// ---------- actions ----------
+function download(items) {
+  items.forEach((it, i) => setTimeout(() => {
+    const a = document.createElement('a');
+    a.href = `${BASE}/api/download?path=${encodeURIComponent(it.path)}&t=${encodeURIComponent(TOKEN)}`;
+    a.download = it.type === 'dir' ? it.name + '.tar' : it.name;
+    document.body.appendChild(a); a.click(); a.remove();
+  }, i * 400));
+  toast(items.length > 1 ? `${items.length} téléchargements lancés` : 'Téléchargement lancé');
+}
+$('#btnDownload').onclick = () => download(selected());
+
+$('#btnMkdir').onclick = async () => {
+  const name = await dialog('Nouveau dossier', 'Nom du dossier :', { input: '' });
+  if (!name) return;
+  try { await post('/api/mkdir', { path: CWD, name }); refresh(); } catch (e) { toast(e.message, true); }
+};
+$('#btnRename').onclick = async () => {
+  const it = selected()[0];
+  const name = await dialog('Renommer', esc(it.name), { input: it.name });
+  if (!name || name === it.name) return;
+  try { await post('/api/rename', { src: it.path, dst: name }); refresh(); } catch (e) { toast(e.message, true); }
+};
+$('#btnMove').onclick = async () => {
+  const s = selected();
+  const dest = await dialog('Déplacer', `${s.length} élément(s) vers le dossier :`, { input: CWD });
+  if (!dest) return;
+  try { await post('/api/move', { paths: s.map(i => i.path), dest }); toast('Déplacé'); refresh(); } catch (e) { toast(e.message, true); }
+};
+$('#btnDelete').onclick = async () => {
+  const s = selected();
+  const names = s.slice(0, 8).map(i => '• ' + esc(i.name)).join('<br>') + (s.length > 8 ? `<br>… et ${s.length - 8} autre(s)` : '');
+  const ok = await dialog('Supprimer définitivement ?', `${names}<br><br><span style="color:var(--danger)">Cette action est irréversible.</span>`, { okText: 'Supprimer', danger: true });
+  if (!ok) return;
+  try { await post('/api/delete', { paths: s.map(i => i.path) }); toast('Supprimé'); refresh(); } catch (e) { toast(e.message, true); }
+};
+$('#btnExtract').onclick = async () => {
+  const it = selected()[0];
+  const b = $('#btnExtract'); b.disabled = true; b.innerHTML = '<span class="spinner"></span> Extraction…';
+  try { await post('/api/extract', { path: it.path }); toast('Extraction terminée'); refresh(); } catch (e) { toast(e.message, true); }
+  b.textContent = 'Extraire'; updateButtons();
+};
+$('#btnUsage').onclick = async () => {
+  const b = $('#btnUsage'); b.disabled = true; b.innerHTML = '<span class="spinner"></span> Calcul…';
+  try {
+    const r = await api(`/api/usage?path=${encodeURIComponent(CWD)}`);
+    await dialog('Espace disque', `<p>Taille de <b>${esc(base(CWD))}</b> : <b>${fmtSize(r.size)}</b></p>${r.quota ? `<pre>${esc(r.quota)}</pre>` : ''}`, { okText: 'Fermer', noCancel: true });
+  } catch (e) { toast(e.message, true); }
+  b.disabled = false; b.textContent = 'Espace disque';
+};
+
+$('#btnUp').onclick = () => { if (CWD !== '/') go(CWD.replace(/\/[^/]+\/?$/, '') || '/'); };
+$('#btnHome').onclick = () => go(INFO.home);
+$('#btnRefresh').onclick = refresh;
+$('#chkHidden').onchange = refresh;
+$('#filter').oninput = render;
+$('#chkAll').onchange = e => { SEL = new Set(e.target.checked ? ITEMS.map(i => i.path) : []); render(); };
+document.querySelectorAll('th[data-sort]').forEach(th => th.onclick = () => {
+  SORT = { key: th.dataset.sort, dir: SORT.key === th.dataset.sort ? -SORT.dir : 1 }; render();
+});
+document.addEventListener('keydown', e => {
+  if ($('#app').classList.contains('hidden') || $('#dlg').open || $('#sheet').open || ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) || TAB !== 'files') return;
+  if (e.key === 'Delete' && SEL.size) $('#btnDelete').click();
+  else if (e.key === 'F2' && SEL.size === 1) { e.preventDefault(); $('#btnRename').click(); }
+  else if (e.key === 'F5') { e.preventDefault(); refresh(); }
+  else if (e.key === 'Backspace') { e.preventDefault(); $('#btnUp').click(); }
+  else if ((e.ctrlKey || e.metaKey) && e.key === 'a') { e.preventDefault(); $('#chkAll').checked = true; $('#chkAll').onchange({ target: { checked: true } }); }
+});
+
+// ---------- envoi (upload) ----------
+$('#btnUpload').onclick = () => $('#fileInput').click();
+$('#fileInput').onchange = e => { upload([...e.target.files]); e.target.value = ''; };
+let dragN = 0;
+window.addEventListener('dragenter', e => { if (TOKEN && e.dataTransfer.types.includes('Files')) { dragN++; $('#drop').classList.remove('hidden'); } });
+window.addEventListener('dragleave', () => { if (--dragN <= 0) { dragN = 0; $('#drop').classList.add('hidden'); } });
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => {
+  e.preventDefault(); dragN = 0; $('#drop').classList.add('hidden');
+  if (!TOKEN || !e.dataTransfer.files.length) return;
+  if (TAB === 'torrents' && QB.ok) qbAddDialog([...e.dataTransfer.files].filter(f => /\.torrent$/i.test(f.name)));
+  else if (TAB === 'files') upload([...e.dataTransfer.files]);
+});
+
+let queue = [], running = 0;
+function upload(files) {
+  const box = $('#transfers'); box.classList.remove('hidden');
+  files.forEach(f => {
+    const el = document.createElement('div'); el.className = 't';
+    el.innerHTML = `<div>${esc(f.name)} <span class="muted" style="color:var(--muted)">${fmtSize(f.size)}</span></div><div class="bar"><div></div></div>`;
+    box.appendChild(el);
+    queue.push({ f, el, dest: CWD });
+  });
+  pump();
+}
+function pump() {
+  while (running < 2 && queue.length) {
+    const { f, el, dest } = queue.shift(); running++;
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `/api/upload?path=${encodeURIComponent(dest)}&name=${encodeURIComponent(f.name)}`);
+    xhr.setRequestHeader('X-Token', TOKEN);
+    xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+    const t0 = Date.now();
+    xhr.upload.onprogress = e => {
+      if (!e.lengthComputable) return;
+      el.querySelector('.bar div').style.width = (e.loaded / e.total * 100) + '%';
+      const speed = e.loaded / ((Date.now() - t0) / 1000);
+      el.querySelector('span').textContent = `${fmtSize(e.loaded)} / ${fmtSize(e.total)} · ${fmtSize(speed)}/s`;
+    };
+    xhr.onloadend = () => {
+      running--;
+      const ok = xhr.status === 200;
+      el.querySelector('.bar div').style.background = ok ? 'var(--ok)' : 'var(--danger)';
+      el.querySelector('.bar div').style.width = '100%';
+      if (!ok) { let m = 'échec'; try { m = JSON.parse(xhr.responseText).error; } catch {} el.querySelector('span').textContent = m; }
+      else setTimeout(() => { el.remove(); if (!$('#transfers').children.length) $('#transfers').classList.add('hidden'); }, 2500);
+      if (dest === CWD) refresh();
+      pump();
+    };
+    xhr.send(f);
+  }
+}
+window.addEventListener('beforeunload', e => { if (running || queue.length) { e.preventDefault(); e.returnValue = ''; } });
+
+
+// =====================================================================
+// Onglets
+// =====================================================================
+let TAB = 'files';
+// Chaque onglet = une vue <div id="<onglet>View" class="view"> ; les applis peuvent
+// s'enregistrer dans TAB_HOOKS pour être prévenues quand on entre / sort de leur onglet.
+const TAB_HOOKS = {};
+function switchTab(t) {
+  if (!document.getElementById(t + 'View')) t = 'files';
+  const prev = TAB;
+  TAB = t;
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('hidden', v.id !== t + 'View'));
+  $('#drop').textContent = t === 'files' ? 'Dépose tes fichiers pour les envoyer' : 'Dépose des fichiers .torrent pour les ajouter';
+  try { localStorage.setItem('seedboxui_tab', t); } catch {}
+  if (t === 'torrents') qbEnter(); else qbStopPolling();
+  if (prev !== t && TAB_HOOKS[prev] && TAB_HOOKS[prev].leave) TAB_HOOKS[prev].leave();
+  if (TAB_HOOKS[t] && TAB_HOOKS[t].enter) TAB_HOOKS[t].enter();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+
+// =====================================================================
+// qBittorrent
+// =====================================================================
+const QB = { ok: false, list: [], sel: new Set(), filter: 'all', cat: null, tracker: null, sort: { key: 'added_on', dir: -1 },
+             timer: null, detail: 'general', lastDetailHash: null, cats: {}, newApi: null, savePath: '' };
+
+async function qb(method, params = null, isPost = false) {
+  const opts = { headers: { 'X-Token': TOKEN } };
+  let url = '/api/qb/v2/' + method;
+  if (isPost) {
+    opts.method = 'POST';
+    if (params instanceof FormData) opts.body = params;
+    else { opts.body = new URLSearchParams(params || {}); opts.headers['Content-Type'] = 'application/x-www-form-urlencoded'; }
+  } else if (params) url += '?' + new URLSearchParams(params);
+  const res = await fetch(url, opts);
+  const txt = await res.text();
+  if (res.status === 409) { QB.ok = false; qbEnter(); throw new Error('qBittorrent déconnecté'); }
+  if (!res.ok) { let m = txt; try { m = JSON.parse(txt).error; } catch {} throw new Error(m || ('Erreur ' + res.status)); }
+  try { return JSON.parse(txt); } catch { return txt; }
+}
+
+function qbShow(which) {
+  ['qbLogin', 'qbWait', 'qbApp'].forEach(id => $('#' + id).classList.toggle('hidden', id !== which));
+}
+async function qbEnter() {
+  if (QB.ok) { qbShow('qbApp'); qbStartPolling(); return; }
+  qbShow('qbWait');
+  try {
+    const r = await api('/api/qb/status');
+    if (r.connected) return qbReady();
+    $('#qbUser').value = r.username || '';
+    $('#qbRememberRow').classList.toggle('hidden', !r.keychain);
+    qbShow('qbLogin'); $('#qbPass').focus();
+  } catch (e) { $('#qbErr').textContent = e.message; qbShow('qbLogin'); }
+}
+$('#qbForm').onsubmit = async e => {
+  e.preventDefault();
+  $('#qbBtn').disabled = true; $('#qbBtn').innerHTML = '<span class="spinner"></span> Connexion…'; $('#qbErr').textContent = '';
+  try {
+    await post('/api/qb/connect', { username: $('#qbUser').value, password: $('#qbPass').value, remember: $('#qbRemember').checked, port: $('#qbPort').value });
+    $('#qbPass').value = '';
+    await qbReady();
+  } catch (err) { $('#qbErr').textContent = err.message; }
+  $('#qbBtn').disabled = false; $('#qbBtn').textContent = 'Se connecter';
+};
+async function qbReady() {
+  QB.ok = true;
+  qbShow('qbApp');
+  qbStartPolling();   // la liste s'affiche tout de suite ; le reste se charge en parallèle
+  const [v, sp] = await Promise.allSettled([qb('app/webapiVersion'), qb('app/defaultSavePath')]);
+  if (v.status === 'fulfilled') {
+    const [a, b] = String(v.value).split('.').map(Number);
+    QB.newApi = a > 2 || (a === 2 && b >= 11);   // qBittorrent 5 : start/stop au lieu de resume/pause
+  } else QB.newApi = null;
+  if (sp.status === 'fulfilled') QB.savePath = sp.value || '';
+}
+function qbStartPolling() { qbStopPolling(); qbRefresh(); QB.timer = setInterval(() => { if (!document.hidden) qbRefresh(); }, 2000); }
+function qbStopPolling() { clearInterval(QB.timer); QB.timer = null; }
+
+let qbBusy = false, qbTick = 0;
+let qbAgain = false;
+async function qbRefresh() {
+  if (!QB.ok) return;
+  if (qbBusy) { qbAgain = true; return; }
+  qbBusy = true;
+  try {
+    const [list, tr] = await Promise.all([qb('torrents/info'), qb('transfer/info')]);
+    list.forEach(t => { t.trk = trackerHost(trackerUrl(t)); });
+    QB.list = list;
+    const hashes = new Set(list.map(t => t.hash));
+    [...QB.sel].forEach(h => hashes.has(h) || QB.sel.delete(h));
+    $('#qbDl').textContent = fmtSize(tr.dl_info_speed) + '/s';
+    $('#qbUl').textContent = fmtSize(tr.up_info_speed) + '/s';
+    if (qbTick++ % 15 === 0) {   // toutes les 30 s : catégories, mode tortue, espace libre
+      try { QB.cats = await qb('torrents/categories'); } catch {}
+      try { $('#qbTurtle').classList.toggle('on', String(await qb('transfer/speedLimitsMode')) === '1'); } catch {}
+      try { const m = await qb('sync/maindata', { rid: 0 }); const f = m.server_state && m.server_state.free_space_on_disk;
+            $('#qbFree').textContent = f ? 'Libre : ' + fmtSize(f) : ''; } catch {}
+    }
+    qbRender();
+  } catch (e) { if (QB.ok) toast(e.message, true); }
+  qbBusy = false;
+  if (qbAgain) { qbAgain = false; qbRefresh(); }
+}
+
+const ST = {
+  downloading: ['Téléchargement', 'dl'], forcedDL: ['Téléch. forcé', 'dl'], metaDL: ['Métadonnées', 'dl'], forcedMetaDL: ['Métadonnées', 'dl'],
+  stalledDL: ['En attente', 'dl'], queuedDL: ['En file', 'pause'], pausedDL: ['En pause', 'pause'], stoppedDL: ['En pause', 'pause'],
+  uploading: ['Partage', 'up'], forcedUP: ['Partage forcé', 'up'], stalledUP: ['Partage (inactif)', 'up'], queuedUP: ['En file (seed)', 'pause'],
+  pausedUP: ['Terminé', 'pause'], stoppedUP: ['Terminé', 'pause'],
+  checkingDL: ['Vérification', 'chk'], checkingUP: ['Vérification', 'chk'], checkingResumeData: ['Vérification', 'chk'],
+  moving: ['Déplacement', 'chk'], allocating: ['Allocation', 'chk'], error: ['Erreur', 'err'], missingFiles: ['Fichiers manquants', 'err'], unknown: ['Inconnu', 'pause'],
+};
+const isPaused = t => /^(paused|stopped)/.test(t.state);
+const FILTERS = [
+  ['all', 'Tous', () => true],
+  ['downloading', 'En téléchargement', t => /DL$/.test(t.state) && !isPaused(t) || t.state === 'downloading'],
+  ['seeding', 'En partage', t => ['uploading', 'forcedUP', 'stalledUP', 'queuedUP'].includes(t.state)],
+  ['completed', 'Terminés', t => t.progress >= 1],
+  ['paused', 'En pause', isPaused],
+  ['active', 'Actifs', t => t.dlspeed > 0 || t.upspeed > 0],
+  ['errored', 'Erreurs', t => ['error', 'missingFiles'].includes(t.state)],
+];
+function fmtEta(s) {
+  if (s == null || s >= 8640000 || s < 0) return '∞';
+  if (s < 60) return s + ' s';
+  if (s < 3600) return Math.floor(s / 60) + ' min';
+  if (s < 86400) return Math.floor(s / 3600) + ' h ' + String(Math.floor(s % 3600 / 60)).padStart(2, '0');
+  return Math.floor(s / 86400) + ' j ' + Math.floor(s % 86400 / 3600) + ' h';
+}
+
+// Tracker : celui qui répond actuellement, sinon le premier listé dans le lien magnet
+function trackerUrl(t) {
+  if (t.tracker) return t.tracker;
+  const m = /[?&]tr=([^&]+)/.exec(t.magnet_uri || '');
+  return m ? decodeURIComponent(m[1]) : '';
+}
+function trackerHost(url) {
+  if (!url) return '';
+  let h = '';
+  try { h = new URL(url).hostname; } catch { h = url.replace(/^[a-z]+:\/\//i, '').split(/[/:?]/)[0]; }
+  const short = h.replace(/^(www|tracker|announce|tr)\d*\./i, '');
+  return short.includes('.') ? short : h;   // on garde un nom de domaine complet
+}
+// « connectés (total) », comme dans qBittorrent ; le total vient des trackers (-1 si inconnu)
+function swarm(conn, total) {
+  conn = conn || 0;
+  const t = total >= 0 ? total : null;
+  return `<span style="color:${conn ? 'var(--text)' : 'inherit'}">${conn}</span>${t !== null ? ` <span style="opacity:.6">(${t})</span>` : ''}`;
+}
+function qbRender() {
+  // barre latérale
+  const L = QB.list;
+  let side = FILTERS.map(([k, label, fn]) => `<a data-f="${k}" class="${QB.filter === k && QB.cat === null && QB.tracker === null ? 'active' : ''}"><span>${label}</span><span>${L.filter(fn).length}</span></a>`).join('');
+  const cats = Object.keys(QB.cats || {}).sort((a, b) => a.localeCompare(b, 'fr'));
+  side += `<h4>Catégories</h4><a data-c="" class="${QB.cat === '' ? 'active' : ''}"><span>Sans catégorie</span><span>${L.filter(t => !t.category).length}</span></a>`;
+  side += cats.map(c => `<a data-c="${esc(c)}" class="${QB.cat === c ? 'active' : ''}"><span>${esc(c)}</span><span>${L.filter(t => t.category === c).length}</span></a>`).join('');
+  const trk = {};
+  L.forEach(t => { const k = t.trk || ''; trk[k] = (trk[k] || 0) + 1; });
+  const trkNames = Object.keys(trk).filter(Boolean).sort((a, b) => trk[b] - trk[a] || a.localeCompare(b));
+  if (trkNames.length || trk['']) {
+    side += `<h4>Trackers</h4>` + trkNames.map(k => `<a data-t="${esc(k)}" class="${QB.tracker === k ? 'active' : ''}" title="${esc(k)}"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(k)}</span><span>${trk[k]}</span></a>`).join('');
+    if (trk['']) side += `<a data-t="" class="${QB.tracker === '' ? 'active' : ''}"><span>Sans tracker</span><span>${trk['']}</span></a>`;
+  }
+  $('#qbSide').innerHTML = side;
+  $('#qbSide').querySelectorAll('a[data-t]').forEach(a => a.onclick = () => { QB.tracker = a.dataset.t; QB.cat = null; QB.filter = 'all'; qbRender(); });
+  $('#qbSide').querySelectorAll('a[data-f]').forEach(a => a.onclick = () => { QB.filter = a.dataset.f; QB.cat = null; QB.tracker = null; qbRender(); });
+  $('#qbSide').querySelectorAll('a[data-c]').forEach(a => a.onclick = () => { QB.cat = a.dataset.c; QB.filter = 'all'; QB.tracker = null; qbRender(); });
+
+  // tableau
+  const fn = FILTERS.find(f => f[0] === QB.filter)[2];
+  const q = $('#qbFilter').value.toLowerCase();
+  const k = QB.sort.key, dir = QB.sort.dir;
+  const rows = L.filter(t => fn(t) && (QB.cat === null || (t.category || '') === QB.cat) && (QB.tracker === null || (t.trk || '') === QB.tracker)
+                         && (!q || t.name.toLowerCase().includes(q) || (t.trk || '').toLowerCase().includes(q)))
+    .sort((a, b) => (['name', 'state', 'trk'].includes(k) ? String(a[k] || '').localeCompare(String(b[k] || ''), 'fr', { numeric: true }) : (a[k] - b[k])) * dir);
+  $('#qbRows').innerHTML = rows.map(t => {
+    const [label, cls] = ST[t.state] || [t.state, 'pause'];
+    const pct = Math.floor(t.progress * 1000) / 10;
+    const pcls = cls === 'err' ? 'err' : isPaused(t) && t.progress < 1 ? 'paused' : t.progress >= 1 ? 'done' : '';
+    return `<tr class="item ${QB.sel.has(t.hash) ? 'sel' : ''}" data-h="${t.hash}">
+      <td class="c-chk"><input type="checkbox" ${QB.sel.has(t.hash) ? 'checked' : ''}></td>
+      <td class="tname c-name">${esc(t.name)}<small>${[t.category ? `<span class="tcat">${esc(t.category)}</span>` : '', `<span title="${esc(trackerUrl(t) || 'Aucun tracker (DHT / PeX uniquement)')}">${esc(t.trk) || 'sans tracker'}</span>`].filter(Boolean).join(' · ')}</small></td>
+      <td class="num muted c-size">${fmtSize(t.size)}</td>
+      <td class="c-prog"><div class="prog ${pcls}"><div style="width:${pct}%"></div><span>${pct}%</span></div></td>
+      <td class="c-state"><span class="st ${cls}">${label}</span></td>
+      <td class="num muted c-speed" style="font-size:12px;line-height:1.35">${t.dlspeed ? `<div style="color:var(--accent)">↓ ${fmtSize(t.dlspeed)}/s</div>` : ''}${t.upspeed ? `<div style="color:var(--ok)">↑ ${fmtSize(t.upspeed)}/s</div>` : ''}</td>
+      <td class="num muted c-seeds" title="${t.num_seeds} connecté(s) sur ${t.num_complete >= 0 ? t.num_complete : '?'} dans l'essaim">${swarm(t.num_seeds, t.num_complete)}</td>
+      <td class="num muted c-leechs" title="${t.num_leechs} connecté(s) sur ${t.num_incomplete >= 0 ? t.num_incomplete : '?'} dans l'essaim">${swarm(t.num_leechs, t.num_incomplete)}</td>
+      <td class="num muted c-eta">${t.progress < 1 && !isPaused(t) ? fmtEta(t.eta) : ''}</td>
+      <td class="num muted c-ratio">${t.ratio.toFixed(2)}</td>
+      <td class="muted c-added" style="white-space:nowrap" title="${fmtDate(t.added_on)}">${new Date(t.added_on * 1000).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: '2-digit' })}</td>
+    </tr>`;
+  }).join('');
+  $('#qbEmpty').classList.toggle('hidden', rows.length > 0);
+  document.querySelectorAll('th[data-qsort]').forEach(th => {
+    th.textContent = th.textContent.replace(/ [▲▼]$/, '') + (th.dataset.qsort === k ? (dir > 0 ? ' ▲' : ' ▼') : '');
+  });
+  $('#qbRows').querySelectorAll('tr').forEach(tr => {
+    const h = tr.dataset.h;
+    tr.querySelector('input').onclick = e => { e.stopPropagation(); e.target.checked ? QB.sel.add(h) : QB.sel.delete(h); qbRender(); };
+    tr.onclick = e => {
+      if (!(e.ctrlKey || e.metaKey)) { QB.sel.clear(); QB.sel.add(h); }
+      else QB.sel.has(h) ? QB.sel.delete(h) : QB.sel.add(h);
+      qbRender();
+    };
+    tr.ondblclick = () => qbOpenFolder(QB.list.find(t => t.hash === h));
+  });
+  const n = QB.sel.size;
+  ['qbStart', 'qbStop', 'qbRecheck', 'qbCat', 'qbDelete'].forEach(id => $('#' + id).disabled = n === 0);
+  $('#qbOpen').disabled = n !== 1;
+  $('#qbAll').checked = n > 0 && n === rows.length;
+  qbRenderDetail();
+}
+
+// ---------- panneau de détails ----------
+let detailBusy = false;
+async function qbRenderDetail(force = false) {
+  const box = $('#qbDetail');
+  if (QB.sel.size !== 1) { box.classList.add('hidden'); QB.lastDetailHash = null; return; }
+  const h = [...QB.sel][0], t = QB.list.find(x => x.hash === h);
+  if (!t) return;
+  box.classList.remove('hidden');
+  $('#qbDetailName').textContent = t.name;
+  // On ne recharge pas les fichiers/trackers à chaque rafraîchissement (évite de casser une saisie)
+  if (!force && QB.lastDetailHash === h && QB.detail !== 'general' && qbTick % 3 !== 0) return;
+  if (detailBusy) return; detailBusy = true;
+  const body = $('#qbDetailBody');
+  try {
+    if (QB.detail === 'general') {
+      const p = await qb('torrents/properties', { hash: h });
+      const kv = [
+        ['Emplacement', esc(p.save_path || t.save_path)], ['Taille', fmtSize(t.size)],
+        ['Téléchargé', fmtSize(p.total_downloaded)], ['Envoyé', fmtSize(p.total_uploaded)],
+        ['Ratio', (p.share_ratio || 0).toFixed(2)], ['Seeds', `${p.seeds} (${p.seeds_total})`],
+        ['Pairs', `${p.peers} (${p.peers_total})`], ['Pièces', `${p.pieces_have} / ${p.pieces_num}`],
+        ['Ajouté le', fmtDate(p.addition_date)], ['Terminé le', p.completion_date > 0 ? fmtDate(p.completion_date) : '—'],
+        ['Temps actif', fmtEta(p.time_elapsed)], ['Temps de seed', fmtEta(p.seeding_time)],
+        ['Tracker', esc(t.tracker || '—')], ['Hash', `<span style="font-family:monospace;font-size:12px">${t.hash}</span>`],
+      ];
+      if (p.comment) kv.push(['Commentaire', esc(p.comment)], ['', '']);
+      body.innerHTML = `<div class="kv">${kv.map(([a, b]) => `<div>${a}</div><div>${b}</div>`).join('')}</div>`;
+    } else if (QB.detail === 'files') {
+      const files = await qb('torrents/files', { hash: h });
+      const prio = { 0: 'Ne pas télécharger', 1: 'Normale', 6: 'Haute', 7: 'Maximale' };
+      body.innerHTML = `<table><thead><tr><th style="position:static">Fichier</th><th class="num" style="position:static;width:90px">Taille</th><th style="position:static;width:130px">Progression</th><th style="position:static;width:170px">Priorité</th></tr></thead><tbody>` +
+        files.map((f, i) => { const pct = Math.floor(f.progress * 1000) / 10; return `<tr>
+          <td style="word-break:break-all">${esc(f.name)}</td><td class="num muted">${fmtSize(f.size)}</td>
+          <td><div class="prog ${f.progress >= 1 ? 'done' : ''}"><div style="width:${pct}%"></div><span>${pct}%</span></div></td>
+          <td><select data-i="${f.index ?? i}">${Object.entries(prio).map(([v, l]) => `<option value="${v}" ${+v === f.priority ? 'selected' : ''}>${l}</option>`).join('')}</select></td></tr>`; }).join('') + '</tbody></table>';
+      body.querySelectorAll('select').forEach(sel => sel.onchange = async () => {
+        try { await qb('torrents/filePrio', { hash: h, id: sel.dataset.i, priority: sel.value }, true); toast('Priorité modifiée'); } catch (e) { toast(e.message, true); }
+      });
+    } else {
+      const tr = await qb('torrents/trackers', { hash: h });
+      const stl = { 0: 'Désactivé', 1: 'Pas encore contacté', 2: 'OK', 3: 'Mise à jour…', 4: 'Erreur' };
+      body.innerHTML = `<table><thead><tr><th style="position:static">URL</th><th style="position:static;width:150px">État</th><th class="num" style="position:static;width:70px">Seeds</th><th class="num" style="position:static;width:70px">Pairs</th><th style="position:static">Message</th></tr></thead><tbody>` +
+        tr.map(x => `<tr><td style="word-break:break-all">${esc(x.url)}</td><td class="muted">${stl[x.status] || x.status}</td><td class="num muted">${x.num_seeds >= 0 ? x.num_seeds : '—'}</td><td class="num muted">${x.num_leeches >= 0 ? x.num_leeches : '—'}</td><td class="muted">${esc(x.msg || '')}</td></tr>`).join('') + '</tbody></table>';
+    }
+    QB.lastDetailHash = h;
+  } catch (e) { body.textContent = e.message; }
+  detailBusy = false;
+}
+document.querySelectorAll('#qbDetail .dtabs button[data-d]').forEach(b => b.onclick = () => {
+  QB.detail = b.dataset.d;
+  document.querySelectorAll('#qbDetail .dtabs button[data-d]').forEach(x => x.classList.toggle('active', x === b));
+  qbRenderDetail(true);
+});
+
+// ---------- actions ----------
+const selHashes = () => [...QB.sel].join('|');
+async function qbDo(newName, oldName, extra = {}) {
+  const params = { hashes: selHashes(), ...extra };
+  try {
+    if (QB.newApi === false) await qb('torrents/' + oldName, params, true);
+    else {
+      try { await qb('torrents/' + newName, params, true); }
+      catch (e) { if (newName !== oldName) await qb('torrents/' + oldName, params, true); else throw e; }
+    }
+    setTimeout(qbRefresh, 300);
+  } catch (e) { toast(e.message, true); }
+}
+$('#qbStart').onclick = () => qbDo('start', 'resume');
+$('#qbStop').onclick = () => qbDo('stop', 'pause');
+$('#qbRecheck').onclick = () => { qbDo('recheck', 'recheck'); toast('Vérification lancée'); };
+$('#qbDelete').onclick = async () => {
+  const sel = QB.list.filter(t => QB.sel.has(t.hash));
+  const names = sel.slice(0, 8).map(t => '• ' + esc(t.name)).join('<br>') + (sel.length > 8 ? `<br>… et ${sel.length - 8} autre(s)` : '');
+  const r = await dialog('Supprimer ' + (sel.length > 1 ? sel.length + ' torrents' : 'le torrent') + ' ?',
+    `${names}<label class="chk" style="margin-top:16px"><input type="checkbox" id="qbDelFiles"> Supprimer aussi les fichiers téléchargés (irréversible)</label>`,
+    { okText: 'Supprimer', danger: true, collect: () => ({ files: $('#qbDelFiles').checked }) });
+  if (!r) return;
+  await qbDo('delete', 'delete', { deleteFiles: r.files ? 'true' : 'false' });
+  QB.sel.clear(); toast('Supprimé');
+};
+$('#qbCat').onclick = async () => {
+  const cats = Object.keys(QB.cats || {}).sort();
+  const r = await dialog('Catégorie', `<select id="qbCatSel" style="width:100%"><option value="">— Aucune —</option>${cats.map(c => `<option>${esc(c)}</option>`).join('')}</select>
+    <label class="f">Ou nouvelle catégorie</label><input type="text" id="qbCatNew" placeholder="ex. Films">`,
+    { collect: () => ({ cat: $('#qbCatNew').value.trim() || $('#qbCatSel').value, isNew: !!$('#qbCatNew').value.trim() }) });
+  if (!r) return;
+  try {
+    if (r.isNew && !cats.includes(r.cat)) await qb('torrents/createCategory', { category: r.cat }, true);
+    const hs = [...QB.sel];
+    await qb('torrents/setCategory', { hashes: hs.join('|'), category: r.cat }, true);
+    QB.list.forEach(t => { if (hs.includes(t.hash)) t.category = r.cat; });
+    if (r.isNew) QB.cats[r.cat] = { name: r.cat };
+    qbRender();
+    toast(r.cat ? `Catégorie « ${r.cat} » appliquée` : 'Catégorie retirée');
+    qbTick = 0; qbRefresh();
+    // Vérification : qBittorrent a-t-il bien enregistré le changement ?
+    setTimeout(async () => {
+      try {
+        const now = await qb('torrents/info', { hashes: hs.join('|') });
+        const bad = now.filter(t => hs.includes(t.hash) && (t.category || '') !== r.cat);
+        if (bad.length) toast(`qBittorrent n'a pas appliqué la catégorie (${bad.length} torrent(s)).`, true);
+      } catch {}
+    }, 1500);
+  } catch (e) { toast(e.message, true); }
+};
+$('#qbTurtle').onclick = async () => {
+  try { await qb('transfer/toggleSpeedLimitsMode', {}, true);
+        const on = String(await qb('transfer/speedLimitsMode')) === '1';
+        $('#qbTurtle').classList.toggle('on', on); toast(on ? 'Limites alternatives activées 🐢' : 'Vitesse normale'); }
+  catch (e) { toast(e.message, true); }
+};
+async function qbOpenFolder(t) {
+  if (!t) return;
+  const target = (t.content_path || t.save_path).replace(/\/$/, '');
+  switchTab('files');
+  try { await api(`/api/list?path=${encodeURIComponent(target)}`); await go(target); }
+  catch {  // c'est un fichier : on ouvre son dossier et on le sélectionne
+    const parent = target.replace(/\/[^/]+$/, '') || '/';
+    await go(parent); SEL = new Set([target]); render();
+  }
+}
+$('#qbOpen').onclick = () => qbOpenFolder(QB.list.find(t => QB.sel.has(t.hash)));
+
+// ---------- ajout ----------
+$('#qbAdd').onclick = () => qbAddDialog([]);
+async function qbAddDialog(files) {
+  window.__qbPicked = [...(files || [])];
+  const cats = Object.keys(QB.cats || {}).sort();
+  const r = await dialog('Ajouter des torrents', `
+    <label class="f">Liens magnet ou URL (un par ligne)</label>
+    <textarea id="qbUrls" rows="4" placeholder="magnet:?xt=urn:btih:…"></textarea>
+    <label class="f">Fichiers .torrent</label>
+    <div style="display:flex;gap:8px;align-items:center"><button type="button" id="qbPick">Choisir…</button><span id="qbPicked" style="color:var(--muted);font-size:13px">${esc(window.__qbPicked.map(f => f.name).join(', '))}</span></div>
+    <label class="f">Enregistrer dans</label><input type="text" id="qbSave" value="${esc(QB.savePath || '')}">
+    <div style="display:flex;gap:10px">
+      <div style="flex:1"><label class="f">Catégorie</label><select id="qbAddCat" style="width:100%"><option value="">— Aucune —</option>${cats.map(c => `<option>${esc(c)}</option>`).join('')}</select></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="qbPaused"> Ajouter en pause</label>`,
+    { okText: 'Ajouter', collect: () => ({ urls: $('#qbUrls').value.trim(), save: $('#qbSave').value.trim(), cat: $('#qbAddCat').value, paused: $('#qbPaused').checked }) });
+  const picked = window.__qbPicked || []; window.__qbPicked = [];
+  if (!r) return;
+  if (!r.urls && !picked.length) return toast('Rien à ajouter', true);
+  const fd = new FormData();
+  if (r.urls) fd.append('urls', r.urls);
+  picked.forEach(f => fd.append('torrents', f, f.name));
+  if (r.save) fd.append('savepath', r.save);
+  if (r.cat) fd.append('category', r.cat);
+  if (r.paused) { fd.append('paused', 'true'); fd.append('stopped', 'true'); }
+  try { await qb('torrents/add', fd, true); toast('Torrent(s) ajouté(s)'); setTimeout(qbRefresh, 800); }
+  catch (e) { toast(e.message, true); }
+}
+// le bouton « Choisir… » du dialogue d'ajout (délégation, car le dialogue est recréé)
+document.addEventListener('click', e => {
+  if (e.target && e.target.id === 'qbPick') $('#qbFileInput').click();
+});
+$('#qbFileInput').onchange = e => {
+  const fs = [...e.target.files]; e.target.value = '';
+  if (!$('#dlg').open) return;
+  window.__qbPicked = (window.__qbPicked || []).concat(fs);
+  $('#qbPicked').textContent = window.__qbPicked.map(f => f.name).join(', ');
+};
+
+// Ajout d'un .torrent présent sur la seedbox (onglet Fichiers)
+$('#btnAddTorrent').onclick = async () => {
+  const s = selected();
+  try {
+    if (!QB.ok) { const st = await api('/api/qb/status'); if (!st.connected) { switchTab('torrents'); return toast('Connecte-toi d\'abord à qBittorrent', true); } await qbReady(); qbStopPolling(); }
+    const fd = new FormData();
+    for (const it of s) {
+      const blob = await fetch(`/api/download?path=${encodeURIComponent(it.path)}&t=${encodeURIComponent(TOKEN)}`).then(r => r.blob());
+      fd.append('torrents', blob, it.name);
+    }
+    await qb('torrents/add', fd, true);
+    toast(s.length > 1 ? `${s.length} torrents ajoutés` : 'Torrent ajouté');
+  } catch (e) { toast(e.message, true); }
+};
+
+$('#qbFilter').oninput = qbRender;
+$('#qbAll').onchange = e => {
+  QB.sel = new Set(e.target.checked ? [...$('#qbRows').querySelectorAll('tr')].map(tr => tr.dataset.h) : []); qbRender();
+};
+document.querySelectorAll('th[data-qsort]').forEach(th => th.onclick = () => {
+  const k = th.dataset.qsort;
+  QB.sort = { key: k, dir: QB.sort.key === k ? -QB.sort.dir : (['name', 'state', 'trk'].includes(k) ? 1 : -1) }; qbRender();
+});
+document.addEventListener('keydown', e => {
+  if (TAB !== 'torrents' || !QB.ok || $('#dlg').open || $('#sheet').open || ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+  if (e.key === 'Delete' || (e.key === 'Backspace' && (e.metaKey))) { if (QB.sel.size) $('#qbDelete').click(); }
+  else if ((e.ctrlKey || e.metaKey) && e.key === 'a') { e.preventDefault(); $('#qbAll').checked = true; $('#qbAll').onchange({ target: { checked: true } }); }
+});
+
+// Hauteur réelle de la barre du haut : les en-têtes de colonnes se collent juste dessous
+function syncSticky() {
+  const h = document.querySelector('header');
+  if (h && h.offsetHeight) document.documentElement.style.setProperty('--hdr', h.offsetHeight + 'px');
+}
+try { new ResizeObserver(syncSticky).observe(document.querySelector('header'), { box: 'border-box' }); } catch {}
+window.addEventListener('resize', syncSticky);
+
+// ---------- démarrage ----------
+// =====================================================================
+// iPhone : barres d'outils « natives » (actions principales + menu ⋯)
+// =====================================================================
+const MAIN_ACTIONS = new Set(['btnUp', 'btnUpload', 'qbAdd', 'qbStart', 'qbStop', 'rdAdd', 'rdMode', 'pwAdd']);
+function actionSheet(title, items) {
+  const el = $('#actsheet'), box = el.querySelector('.box');
+  box.innerHTML = `<div class="grp">${title ? `<div class="ttl">${esc(title)}</div>` : ''}${items.map((it, i) =>
+    `<button data-i="${i}" class="${it.danger ? 'danger' : ''}" ${it.disabled ? 'disabled' : ''}>${it.label}</button>`).join('')}</div>
+    <div class="grp"><button class="cancel">Annuler</button></div>`;
+  const close = () => el.classList.remove('open');
+  box.querySelectorAll('button[data-i]').forEach(b => b.onclick = () => { close(); items[+b.dataset.i].run(); });
+  box.querySelector('.cancel').onclick = close;
+  el.querySelector('.bg').onclick = close;
+  el.classList.add('open');
+}
+function mobilizeToolbars() {
+  document.querySelectorAll('.toolbar').forEach(tb => {
+    if (tb.dataset.mob) return;
+    tb.dataset.mob = '1';
+    const extra = [...tb.children].filter(c => (c.tagName === 'BUTTON' && !MAIN_ACTIONS.has(c.id)) || (c.tagName === 'LABEL' && c.querySelector('input[type=checkbox]')));
+    if (!extra.length) return;
+    extra.forEach(c => c.classList.add('m-more'));
+    const dots = document.createElement('button');
+    dots.className = 'm-dots'; dots.textContent = '⋯'; dots.title = 'Plus d\'actions';
+    const anchor = tb.querySelector('input[type=text]');
+    anchor ? tb.insertBefore(dots, anchor) : tb.appendChild(dots);
+    dots.onclick = () => actionSheet('', extra.filter(c => c.offsetParent !== null || c.classList.contains('m-more')).filter(c => !c.classList.contains('hidden')).map(c => {
+      const cb = c.tagName === 'LABEL' ? c.querySelector('input') : null;
+      const txt = c.textContent.trim();
+      const lbl = txt.length <= 2 && c.title ? `${txt} ${c.title.replace(/\s*\(.*\)$/, '')}` : (txt || c.title);
+      return { label: cb ? `${cb.checked ? '✓ ' : ''}${esc(txt)}` : esc(lbl),
+               disabled: !cb && c.disabled, danger: c.classList.contains('danger'),
+               run: () => { if (cb) { cb.checked = !cb.checked; cb.dispatchEvent(new Event('change')); } else c.click(); } };
+    }));
+  });
+}
+new MutationObserver(() => mobilizeToolbars()).observe(document.body, { childList: true, subtree: true });
+window.addEventListener('DOMContentLoaded', mobilizeToolbars);
+
+// Démarrage une fois tous les scripts chargés (arr.js, web.js)
+window.addEventListener('DOMContentLoaded', async () => {
+  const r = await fetch('/api/status').then(r => r.json()).catch(() => ({}));
+  if (SERVER_MODE && !r.connected) return showWebLogin(r);
+  if (r.connected) { TOKEN = r.token; INFO = r.info; showApp(); go(localStorage.getItem('seedboxui_cwd') || INFO.home, true);
+                     if (localStorage.getItem('seedboxui_tab') === 'torrents') switchTab('torrents');
+                     if (window.arrInit) arrInit(); }
+  else showLogin();
+});
+</script>
+<script src="static/arr.js?v=4"></script>
+<script src="static/web.js?v=1"></script>
+<script src="static/plex.js?v=1"></script>
+</body>
+</html>

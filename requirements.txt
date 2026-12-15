@@ -1,0 +1,5 @@
+flask>=3.0
+paramiko>=3.4
+pywebview>=5.0
+certifi
+pyobjc-framework-LocalAuthentication; sys_platform == "darwin"
