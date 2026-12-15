@@ -92,7 +92,7 @@ async function registerPasskey() {
       clientExtensionResults: cred.getClientExtensionResults ? cred.getClientExtensionResults() : {},
       authenticatorAttachment: cred.authenticatorAttachment || undefined } }, true);
     try { localStorage.setItem('sbx_pk_' + deviceName(), '1'); } catch {}
-    toast('Face ID / Touch ID activé pour cet appareil ✓');
+    toast('Face ID / Touch ID activé pour cet appareil');
     return true;
   } catch (e) {
     toast(e.name === 'InvalidStateError' ? 'Cet appareil a déjà une clé d\'accès.' : e.name === 'NotAllowedError' ? 'Activation annulée.' : e.message, true);
@@ -108,10 +108,10 @@ $('#btnSecurity').onclick = async () => {
     try { list = (await fetch('/api/passkeys', { headers: { 'X-Token': TOKEN } }).then(x => x.json())).passkeys || []; } catch {}
     body.innerHTML = `
       <div class="section-t" style="margin-top:0">Face ID / Touch ID (clés d'accès)</div>
-      ${list.length ? `<table><tbody>${list.map(p => `<tr><td>🔑 ${esc(p.name || 'Appareil')}</td><td class="muted">ajoutée le ${p.created ? new Date(p.created * 1000).toLocaleDateString('fr-FR') : '?'}</td>
+      ${list.length ? `<table><tbody>${list.map(p => `<tr><td>${ic('key')} ${esc(p.name || 'Appareil')}</td><td class="muted">ajoutée le ${p.created ? new Date(p.created * 1000).toLocaleDateString('fr-FR') : '?'}</td>
         <td style="text-align:right"><button class="iconbtn danger" data-del="${esc(p.id)}">Retirer</button></td></tr>`).join('')}</tbody></table>`
         : '<p class="muted">Aucune clé enregistrée : la connexion se fait seulement par mot de passe.</p>'}
-      <div style="margin-top:12px"><button class="primary" id="secAdd" ${passkeySupported() ? '' : 'disabled'}>＋ Activer sur cet appareil (${esc(deviceName())})</button></div>
+      <div style="margin-top:12px"><button class="primary" id="secAdd" ${passkeySupported() ? '' : 'disabled'}>Activer sur cet appareil (${esc(deviceName())})</button></div>
       <div class="section-t">Sessions</div>
       <p class="muted" style="font-size:13px">Chaque appareil reste connecté 30 jours après sa dernière utilisation.</p>
       <button class="danger" id="secAll">Déconnecter tous les appareils</button>
@@ -162,7 +162,7 @@ $('#btnDeploy').onclick = async () => {
     go.disabled = false; go.textContent = 'Relancer';
     if (s.ok) {
       log.insertAdjacentHTML('afterend', `<div class="card" style="margin:16px 0 0;max-width:none;padding:18px">
-        <b>✓ Installé !</b><p style="margin:8px 0">Sur ton iPhone, ouvre dans Safari :<br><a href="${esc(s.url)}" target="_blank" style="color:var(--accent);font-size:16px">${esc(s.url)}</a></p>
+        <b>Installé !</b><p style="margin:8px 0">Sur ton iPhone, ouvre dans Safari :<br><a href="${esc(s.url)}" target="_blank" style="color:var(--accent);font-size:16px">${esc(s.url)}</a></p>
         <p class="muted" style="font-size:13px;margin:0">Puis Partager → « Sur l'écran d'accueil », et active Face ID à la première connexion.</p></div>`);
     } else if (s.error) toast(s.error, true);
   };

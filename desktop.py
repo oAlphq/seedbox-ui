@@ -65,7 +65,7 @@ def main():
         pass
 
     webview.create_window(APP_NAME, f"http://127.0.0.1:{port}", width=1220, height=800,
-                          min_size=(820, 520), text_select=True)
+                          min_size=(820, 520), text_select=True, background_color="#1C1C1E")
     try:
         webview.start(private_mode=False, storage_path=os.path.join(SUPPORT, "webview"))
     finally:

@@ -30,7 +30,8 @@ NGINX_CONF = ".apps/nginx/proxy.d/seedboxui.conf"
 UNIT = ".config/systemd/user/seedboxui.service"
 BASE = "/seedboxui"
 FILES = ["app.py", "qbit.py", "arr.py", "tls.py", "macauth.py", "server.py", "deploy.py", "plex.py",
-         "static/index.html", "static/arr.js", "static/web.js", "static/plex.js", "static/manifest.webmanifest",
+         "static/index.html", "static/arr.js", "static/web.js", "static/plex.js", "static/ui.js", "static/theme.css",
+         "static/manifest.webmanifest",
          "static/icon-192.png", "static/icon-512.png", "static/apple-touch-icon.png"]
 REQS = "flask>=3.0\nparamiko>=3.4\ncertifi\nwebauthn>=2.0\n"
 

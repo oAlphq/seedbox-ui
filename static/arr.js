@@ -6,57 +6,6 @@
 
 const ARR = { apps: {}, loaded: false };
 
-// ---------- styles propres aux applis ----------
-(function () {
-  const css = `
-  .ar-layout { display: flex; align-items: flex-start; }
-  .ar-side { width: 200px; flex: none; padding: 12px 10px 12px 16px; position: sticky; top: var(--hdr, 53px); }
-  .ar-side h4 { margin: 14px 8px 6px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; font-weight: 500; }
-  .ar-side a { display: flex; justify-content: space-between; gap: 8px; padding: 6px 9px; border-radius: 7px; color: var(--text); text-decoration: none; cursor: pointer; font-size: 13px; }
-  .ar-side a:hover { background: var(--panel); }
-  .ar-side a.active { background: var(--sel); }
-  .ar-side a span:last-child { color: var(--muted); font-size: 12px; }
-  .ar-main { flex: 1; min-width: 0; padding: 12px 16px 50px 4px; }
-  .ar-stats { margin-left: auto; display: flex; gap: 14px; align-items: center; color: var(--muted); font-size: 13px; white-space: nowrap; }
-  .ar-stats b { color: var(--text); font-weight: 500; }
-  .posters { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 16px; }
-  .pcard { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; cursor: pointer; transition: transform .12s, border-color .12s; position: relative; }
-  .pcard:hover { transform: translateY(-2px); border-color: var(--accent); }
-  .pcard .pimg { aspect-ratio: 2/3; background: var(--panel2) center/cover no-repeat; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 34px; }
-  .pcard .pbar { height: 4px; }
-  .pcard .pmeta { padding: 8px 10px 10px; }
-  .pcard .pt { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pcard .ps { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; margin-top: 2px; }
-  .pcard .pdl { position: absolute; left: 8px; right: 8px; top: 8px; }
-  .bar-ok { background: var(--ok); } .bar-err { background: var(--danger); } .bar-off { background: #4b5263; } .bar-dl { background: var(--accent); } .bar-warn { background: #f5a524; }
-  .mv-head { display: flex; gap: 20px; }
-  .mv-head .poster { width: 170px; flex: none; aspect-ratio: 2/3; border-radius: 10px; background: var(--panel2) center/cover no-repeat; border: 1px solid var(--line); }
-  .mv-head h2 { margin: 0 0 4px; font-size: 22px; }
-  .mv-sub { color: var(--muted); font-size: 13px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  .mv-ov { margin: 12px 0; line-height: 1.5; font-size: 14px; color: #c9cdd8; }
-  .mv-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
-  .grid2 { display: grid; grid-template-columns: 150px 1fr; gap: 7px 14px; font-size: 13px; margin-top: 16px; }
-  .grid2 > div:nth-child(odd) { color: var(--muted); }
-  .section-t { margin: 22px 0 8px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
-  .lookup { display: flex; gap: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 10px; cursor: pointer; background: var(--panel); }
-  .lookup:hover { border-color: var(--accent); }
-  .lookup .lp { width: 70px; flex: none; aspect-ratio: 2/3; border-radius: 6px; background: var(--panel2) center/cover no-repeat; }
-  .lookup p { margin: 4px 0 0; font-size: 13px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .cal-day { margin: 18px 0 8px; font-size: 13px; color: var(--muted); text-transform: capitalize; }
-  .formgrid { display: grid; grid-template-columns: 200px 1fr; gap: 10px 16px; align-items: center; }
-  .formgrid label.l { color: var(--muted); font-size: 13px; }
-  .formgrid .help { grid-column: 2; color: var(--muted); font-size: 12px; margin-top: -6px; }
-  table.ar td, table.ar th { font-size: 13px; }
-  table.ar th { top: var(--hdr, 53px); }
-  .sheet-body table th { position: static; }
-  .iconbtn { padding: 4px 8px; }
-  table.fit { table-layout: fixed; width: 100%; }
-  table.fit td { overflow-wrap: anywhere; vertical-align: middle; padding-top: 9px; padding-bottom: 9px; }
-  .ar-main { overflow-wrap: anywhere; }
-  `;
-  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-})();
-
 // ---------- outils ----------
 async function arrApi(app, method, path, body) {
   const opts = { method, headers: { 'X-Token': TOKEN } };
@@ -134,8 +83,8 @@ async function arrInit() {
 function arrTabButton(a) {
   const b = document.querySelector(`.tabs button[data-tab="${a.type}"]`);
   if (!b) return;
-  const icon = a.type === 'radarr' ? '🎬' : '🔎';
-  b.innerHTML = `<i>${icon}</i><span>${a.type === 'radarr' ? 'Radarr' : 'Prowlarr'}${a.connected ? '' : ' <b style="color:var(--danger)">●</b>'}</span>`;
+  const icon = ic(a.type === 'radarr' ? 'film' : 'radar');
+  b.innerHTML = `<i>${icon}</i><span>${a.type === 'radarr' ? 'Radarr' : 'Prowlarr'}${a.connected ? '' : ' <b class="dot-err"></b>'}</span>`;
   b.title = a.connected ? `${a.instance || a.type} ${a.version || ''} (${a.mode})` : `Injoignable : ${a.error || ''}`;
 }
 // Nouvelle tentative de connexion ; reconstruit la vue si l'appli répond maintenant
@@ -190,18 +139,18 @@ const RD = {
     try { this.mode = localStorage.getItem('rd_mode') || 'posters'; this.sort = localStorage.getItem('rd_sort') || 'title'; } catch {}
     v.innerHTML = `
       <div class="toolbar">
-        <button class="primary" id="rdAdd">＋ Ajouter un film</button>
+        <button class="primary" id="rdAdd">${ic('plus')}Ajouter un film</button>
         <span class="sep"></span>
-        <button id="rdSearchMissing" title="Lancer la recherche de tous les films manquants surveillés">🔍 Rechercher les manquants</button>
-        <button id="rdRefreshAll" title="Actualiser les infos de tous les films et rescanner les dossiers">⟳ Actualiser</button>
+        <button id="rdSearchMissing" title="Lancer la recherche de tous les films manquants surveillés">${ic('search')}<span class="lbl">Rechercher les manquants</span></button>
+        <button id="rdRefreshAll" title="Actualiser les infos de tous les films et rescanner les dossiers">${ic('refresh')}<span class="lbl">Actualiser</span></button>
         <span class="sep"></span>
         <select id="rdSort" title="Trier">
           <option value="title">Titre</option><option value="year">Année</option><option value="added">Ajout récent</option>
           <option value="size">Taille</option><option value="rating">Note</option>
         </select>
-        <button id="rdMode" title="Affichage affiches / liste">▦</button>
+        <button id="rdMode" title="Affichage affiches / liste">${ic('list')}</button>
         <div class="ar-stats"><span><b id="rdCount">0</b> films</span><span id="rdDisk"></span></div>
-        <input type="text" id="rdFilter" placeholder="Filtrer…" style="width:180px;margin-left:10px">
+        <input type="text" id="rdFilter" placeholder="Filtrer…">
       </div>
       <div class="ar-layout"><aside class="ar-side" id="rdSide"></aside><div class="ar-main" id="rdMain"><div class="empty"><span class="spinner"></span> Chargement…</div></div></div>`;
     $('#rdSort').value = this.sort;
@@ -269,7 +218,7 @@ const RD = {
   render(queueOnly) {
     const M = this.movies;
     $('#rdCount').textContent = M.length;
-    $('#rdMode').textContent = this.mode === 'posters' ? '☰' : '▦';
+    $('#rdMode').innerHTML = ic(this.mode === 'posters' ? 'list' : 'grid');
     const F = this.filters();
     let side = `<h4>Bibliothèque</h4>` + F.map(([k, l, fn]) => sideLink(`data-v="${k}"`, l, M.filter(fn).length, this.view === k)).join('');
     side += `<h4>Activité</h4>` + sideLink('data-v="queue"', 'File d\'attente', this.queue.length, this.view === 'queue')
@@ -309,7 +258,7 @@ const RD = {
       main.innerHTML = `<div class="posters">${list.map(m => {
         const s = this.state(m), p = img(m.images, 'poster');
         return `<div class="pcard" data-id="${m.id}" title="${esc(m.title)} (${m.year})">
-          <div class="pimg" style="${p ? `background-image:url('${esc(p)}')` : ''}">${p ? '' : '🎬'}</div>
+          <div class="pimg" style="${p ? `background-image:url('${esc(p)}')` : ''}">${p ? '' : ic('film')}</div>
           <div class="pbar ${s.bar}" style="${s.p != null ? `background:linear-gradient(90deg,var(--accent) ${s.p}%,var(--line) ${s.p}%)` : ''}"></div>
           <div class="pmeta"><div class="pt">${esc(m.title)}</div>
             <div class="ps"><span>${m.year || ''}</span><span>${m.hasFile ? fmtSize(m.sizeOnDisk) : `<span class="badge ${s.cls}" style="padding:0 6px">${s.label}</span>`}</span></div></div>
@@ -318,7 +267,7 @@ const RD = {
       const prof = Object.fromEntries(this.profiles.map(p => [p.id, p.name]));
       main.innerHTML = `<table class="ar m-rdlist"><thead><tr><th>Titre</th><th style="width:60px">Année</th><th style="width:130px">État</th><th style="width:120px">Qualité</th><th style="width:110px">Profil</th><th class="num" style="width:90px">Taille</th><th style="width:100px">Ajouté</th></tr></thead><tbody>` +
         list.map(m => { const s = this.state(m); return `<tr class="item" data-id="${m.id}" style="cursor:pointer">
-          <td>${m.monitored ? '' : '<span title="Non surveillé" style="opacity:.6">⦸ </span>'}${esc(m.title)}</td><td class="muted">${m.year || ''}</td>
+          <td>${m.monitored ? '' : `<span title="Non surveillé" class="muted">${ic('eyeoff')} </span>`}${esc(m.title)}</td><td class="muted">${m.year || ''}</td>
           <td><span class="badge ${s.cls}">${s.label}</span></td><td class="muted">${esc(m.movieFile?.quality?.quality?.name || '')}</td>
           <td class="muted">${esc(prof[m.qualityProfileId] || '')}</td><td class="num muted">${m.sizeOnDisk ? fmtSize(m.sizeOnDisk) : ''}</td><td class="muted">${fdate(m.added)}</td></tr>`; }).join('') + '</tbody></table>';
     }
@@ -337,16 +286,16 @@ const RD = {
         <div style="flex:1;min-width:0">
           <h2>${esc(m.title)}</h2>
           <div class="mv-sub"><span>${m.year || ''}</span>${m.runtime ? `<span>${Math.floor(m.runtime / 60)} h ${String(m.runtime % 60).padStart(2, '0')}</span>` : ''}
-            ${m.certification ? `<span class="badge">${esc(m.certification)}</span>` : ''}${rating ? `<span>⭐ ${rating}</span>` : ''}
+            ${m.certification ? `<span class="badge">${esc(m.certification)}</span>` : ''}${rating ? `<span>${ic('star', 'f-star')} ${rating}</span>` : ''}
             <span class="badge ${s.cls}">${s.label}</span></div>
           <div class="mv-sub" style="margin-top:6px">${esc((m.genres || []).join(' · '))}${m.studio ? ' — ' + esc(m.studio) : ''}</div>
           <div class="mv-ov">${esc(m.overview || 'Pas de résumé.')}</div>
           <div class="mv-actions">
-            <button class="primary" id="mvSearch">🔍 Recherche automatique</button>
-            <button id="mvInteractive">🧭 Recherche interactive</button>
-            <button id="mvRefresh">⟳ Actualiser</button>
-            <button id="mvOpen" ${m.hasFile || m.path ? '' : 'disabled'}>📁 Ouvrir le dossier</button>
-            <button id="mvDelete" class="danger">Supprimer</button>
+            <button class="primary" id="mvSearch">${ic('search')}Recherche automatique</button>
+            <button id="mvInteractive">${ic('compass')}Recherche interactive</button>
+            <button id="mvRefresh">${ic('refresh')}Actualiser</button>
+            <button id="mvOpen" ${m.hasFile || m.path ? '' : 'disabled'}>${ic('folderopen')}Ouvrir le dossier</button>
+            <button id="mvDelete" class="danger">${ic('trash')}Supprimer</button>
           </div>
         </div>
       </div>
@@ -412,14 +361,14 @@ const RD = {
         <td class="muted">${esc(r.indexer || '')}</td><td class="num muted">${fmtSize(r.size)}</td><td class="num muted">${r.ageHours < 48 ? Math.round(r.ageHours) + ' h' : r.age + ' j'}</td>
         <td class="num muted">${r.protocol === 'torrent' ? `${r.seeders ?? '?'} / ${r.leechers ?? '?'}` : 'usenet'}</td>
         <td class="muted">${esc(r.quality?.quality?.name || '')}</td>
-        <td title="${esc((r.rejections || []).join('\n'))}">${r.rejected ? '<span style="color:var(--danger)">⚠</span>' : ''}</td>
-        <td><button class="iconbtn" data-i="${i}" title="Télécharger cette version">⤓</button></td></tr>`).join('') + '</tbody></table>' : '<div class="empty">Aucun résultat</div>');
+        <td title="${esc((r.rejections || []).join('\n'))}">${r.rejected ? `<span style="color:var(--danger)">${ic('warn')}</span>` : ''}</td>
+        <td><button class="iconbtn" data-i="${i}" title="Télécharger cette version">${ic('download')}</button></td></tr>`).join('') + '</tbody></table>' : '<div class="empty">Aucun résultat</div>');
     box.querySelectorAll('button[data-i]').forEach(b => b.onclick = async () => {
       const r = rel[+b.dataset.i];
       if (r.rejected && !(await dialog('Version rejetée', `Radarr a rejeté cette version :<br><br>${r.rejections.map(x => '• ' + esc(x)).join('<br>')}<br><br>La télécharger quand même ?`, { okText: 'Télécharger' }))) return;
       b.disabled = true; b.innerHTML = '<span class="spinner"></span>';
-      try { await arrApi('radarr', 'POST', 'release', { guid: r.guid, indexerId: r.indexerId }); b.textContent = '✓'; toast('Envoyé au client de téléchargement'); setTimeout(() => this.loadQueue(false), 1500); }
-      catch (e) { b.disabled = false; b.textContent = '⤓'; toast(e.message, true); }
+      try { await arrApi('radarr', 'POST', 'release', { guid: r.guid, indexerId: r.indexerId }); b.innerHTML = ic('check'); toast('Envoyé au client de téléchargement'); setTimeout(() => this.loadQueue(false), 1500); }
+      catch (e) { b.disabled = false; b.innerHTML = ic('download'); toast(e.message, true); }
     });
   },
 
@@ -462,7 +411,7 @@ const RD = {
         <label class="l">Surveiller</label><label class="switch"><input type="checkbox" id="afMon" checked><span></span></label>
         <label class="l">Lancer la recherche</label><label class="switch"><input type="checkbox" id="afSearch" ${last.search === false ? '' : 'checked'}><span></span></label>
       </div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px"><button id="afBack">← Retour</button><button class="primary" id="afOk">Ajouter le film</button></div>`);
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px"><button id="afBack">${ic('back')}Retour</button><button class="primary" id="afOk">Ajouter le film</button></div>`);
     if (!this.roots.length) body.querySelector('#afRoot').outerHTML = '<div class="err">Aucun dossier racine configuré dans Radarr.</div>';
     body.querySelector('#afBack').onclick = () => this.addSheet();
     body.querySelector('#afOk').onclick = async () => {
@@ -485,7 +434,7 @@ const RD = {
     if (!Q.length) { main.innerHTML = '<div class="empty">Rien en cours de téléchargement</div>'; return; }
     const movie = id => this.movies.find(m => m.id === id) || {};
     const title = id => movie(id).title || '—';
-    main.innerHTML = `<p class="muted" style="font-size:13px;margin:0 0 10px">« Import en attente » : le téléchargement est fini mais Radarr ne l'a pas rangé. Utilise <b>🔧</b> pour voir pourquoi et l'importer, ou <b>✕</b> pour le retirer si le film est déjà « Téléchargé ».</p>
+    main.innerHTML = `<p class="muted" style="font-size:13px;margin:0 0 10px">« Import en attente » : le téléchargement est fini mais Radarr ne l'a pas rangé. Utilise ${ic('wrench')} pour voir pourquoi et l'importer, ou ${ic('close')} pour le retirer si le film est déjà « Téléchargé ».</p>
       <table class="ar fit"><colgroup><col><col style="width:13%"><col style="width:15%"><col style="width:16%"><col style="width:13%"><col style="width:78px"></colgroup>
       <thead><tr><th>Film / version</th><th>Qualité</th><th>Progression</th><th>Statut</th><th>Bibliothèque</th><th></th></tr></thead><tbody>` +
       Q.map(q => { const p = q.size ? Math.floor((1 - q.sizeleft / q.size) * 1000) / 10 : 0;
@@ -496,9 +445,9 @@ const RD = {
         <td><div style="font-weight:500">${esc(title(q.movieId))}</div><div class="muted" style="font-size:11px;margin-top:2px;overflow-wrap:anywhere" title="${esc(q.title || '')}">${esc(q.title || '')}</div></td>
         <td class="muted">${esc(q.quality?.quality?.name || '')}</td>
         <td><div class="prog ${p >= 100 ? 'done' : ''}" style="min-width:0"><div style="width:${p}%"></div><span>${p}%</span></div>${q.timeleft && p < 100 ? `<div class="muted" style="font-size:11px;margin-top:3px">reste ${esc(q.timeleft)}</div>` : ''}</td>
-        <td title="${esc(msgs.join('\n'))}"><span class="badge ${warn ? 'warn' : q.status === 'downloading' ? 'dl' : ''}" style="white-space:normal">${esc(this.qstatus(q))}${msgs.length ? ' ⚠' : ''}</span></td>
+        <td title="${esc(msgs.join('\n'))}"><span class="badge ${warn ? 'warn' : q.status === 'downloading' ? 'dl' : ''}" style="white-space:normal">${esc(this.qstatus(q))}${msgs.length ? ' ' + ic('warn') : ''}</span></td>
         <td>${lib ? `<span class="badge ${lib.cls}" style="white-space:normal">${lib.label}</span>` : ''}</td>
-        <td style="white-space:nowrap;text-align:right">${this.importable(q) ? `<button class="iconbtn" data-mi="${q.id}" title="Import manuel : voir pourquoi ça bloque et importer">🔧</button> ` : ''}<button class="iconbtn danger" data-q="${q.id}" title="Retirer de la file">✕</button></td></tr>`; }).join('') + '</tbody></table>';
+        <td style="white-space:nowrap;text-align:right">${this.importable(q) ? `<button class="iconbtn" data-mi="${q.id}" title="Import manuel : voir pourquoi ça bloque et importer">${ic('wrench')}</button> ` : ''}<button class="iconbtn danger" data-q="${q.id}" title="Retirer de la file">${ic('close')}</button></td></tr>`; }).join('') + '</tbody></table>';
     main.querySelectorAll('button[data-mi]').forEach(b => b.onclick = () => this.manualImport(Q.find(q => q.id === +b.dataset.mi)));
     main.querySelectorAll('button[data-q]').forEach(b => b.onclick = async () => {
       const r = await dialog('Retirer de la file d\'attente ?', `
@@ -526,7 +475,7 @@ const RD = {
     const libState = m.id ? this.state({ ...m, id: -1 }) : null;
     body.innerHTML = `
       ${libState ? `<p>Dans la bibliothèque Radarr, ce film est : <span class="badge ${libState.cls}">${libState.label}</span>${m.hasFile && m.movieFile ? ` — ${esc(m.movieFile.relativePath || '')} (${esc(m.movieFile.quality?.quality?.name || '')}, ${fmtSize(m.movieFile.size)})` : ''}</p>` : ''}
-      ${msgs.length ? `<div class="section-t">Message de Radarr</div><div style="color:#f5a524;font-size:13px">${msgs.map(esc).join('<br>')}</div>` : ''}
+      ${msgs.length ? `<div class="section-t">Message de Radarr</div><div style="color:var(--warn);font-size:13px">${msgs.map(esc).join('<br>')}</div>` : ''}
       <div class="section-t">Fichiers trouvés dans le téléchargement</div>
       ${files.length ? `<table><thead><tr><th style="width:30px"></th><th>Fichier</th><th style="width:110px">Qualité</th><th class="num" style="width:80px">Taille</th><th>Problème</th></tr></thead><tbody>` +
         files.map((f, i) => `<tr><td><input type="checkbox" data-f="${i}" ${(f.rejections || []).length ? '' : 'checked'}></td>
@@ -535,7 +484,7 @@ const RD = {
           <td style="font-size:12px;color:${(f.rejections || []).length ? 'var(--danger)' : 'var(--ok)'}">${(f.rejections || []).length ? f.rejections.map(r => esc(r.reason || r)).join('<br>') : 'Prêt à importer'}</td></tr>`).join('') + '</tbody></table>'
         : '<div class="empty">Radarr ne trouve aucun fichier vidéo dans ce téléchargement.</div>'}
       <p class="muted" style="font-size:12px;margin-top:14px">
-        • <b>« Not an upgrade »</b> / <b>« already exists »</b> : le film est déjà dans la bibliothèque → ferme cette fenêtre et retire l'élément de la file avec ✕ (sans supprimer du client).<br>
+        • <b>« Not an upgrade »</b> / <b>« already exists »</b> : le film est déjà dans la bibliothèque → ferme cette fenêtre et retire l'élément de la file avec ${ic('close')} (sans supprimer du client).<br>
         • Tu peux forcer l'import d'un fichier rejeté en le cochant : il remplacera le fichier actuel.</p>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
         <button id="miRemove">Retirer de la file (garder le torrent)</button>
@@ -613,12 +562,12 @@ const PW = {
     if (!a.connected) return arrUnavailable(v, a);
     v.innerHTML = `
       <div class="toolbar">
-        <button class="primary" id="pwAdd">＋ Ajouter un indexeur</button>
+        <button class="primary" id="pwAdd">${ic('plus')}Ajouter un indexeur</button>
         <span class="sep"></span>
-        <button id="pwTestAll">✓ Tester tous</button>
-        <button id="pwSync" title="Envoyer la liste des indexeurs à Radarr / Sonarr…">⇄ Synchroniser les applis</button>
+        <button id="pwTestAll">${ic('check')}<span class="lbl">Tester tous</span></button>
+        <button id="pwSync" title="Envoyer la liste des indexeurs à Radarr / Sonarr…">${ic('sync')}<span class="lbl">Synchroniser les applis</span></button>
         <div class="ar-stats" id="pwStats"></div>
-        <input type="text" id="pwFilter" placeholder="Filtrer…" style="width:180px;margin-left:10px">
+        <input type="text" id="pwFilter" placeholder="Filtrer…">
       </div>
       <div class="ar-layout"><aside class="ar-side" id="pwSide"></aside><div class="ar-main" id="pwMain"><div class="empty"><span class="spinner"></span> Chargement…</div></div></div>`;
     $('#pwAdd').onclick = () => this.addSheet();
@@ -626,9 +575,9 @@ const PW = {
       const b = $('#pwTestAll'); b.disabled = true; b.innerHTML = '<span class="spinner"></span> Test…';
       try { const r = await arrApi('prowlarr', 'POST', 'indexer/testall');
             const bad = (r || []).filter(x => !x.isValid);
-            toast(bad.length ? `${bad.length} indexeur(s) en erreur` : 'Tous les indexeurs répondent ✓', !!bad.length); await this.load(); }
+            toast(bad.length ? `${bad.length} indexeur(s) en erreur` : 'Tous les indexeurs répondent', !!bad.length); await this.load(); }
       catch (e) { toast(e.message, true); }
-      b.disabled = false; b.textContent = '✓ Tester tous';
+      b.disabled = false; b.innerHTML = `${ic('check')}<span class="lbl">Tester tous</span>`;
     };
     $('#pwSync').onclick = async () => { try { await arrApi('prowlarr', 'POST', 'command', { name: 'ApplicationIndexerSync' }); toast('Synchronisation lancée'); } catch (e) { toast(e.message, true); } };
     $('#pwFilter').oninput = () => this.render();
@@ -652,7 +601,7 @@ const PW = {
     const views = [['indexers', 'Tous', I.length], ['enabled', 'Activés', I.filter(i => i.enable).length],
                    ['disabled', 'Désactivés', I.filter(i => !i.enable).length], ['failing', 'En échec', I.filter(i => this.failing(i)).length]];
     $('#pwSide').innerHTML = `<h4>Indexeurs</h4>` + views.map(([k, l, n]) => sideLink(`data-v="${k}"`, l, n, this.view === k)).join('')
-      + `<h4>Outils</h4>` + sideLink('data-v="search"', '🔎 Recherche', '', this.view === 'search')
+      + `<h4>Outils</h4>` + sideLink('data-v="search"', 'Recherche', '', this.view === 'search')
       + sideLink('data-v="apps"', 'Applications', this.apps.length, this.view === 'apps')
       + sideLink('data-v="history"', 'Historique', '', this.view === 'history');
     $('#pwSide').querySelectorAll('a').forEach(a => a.onclick = () => { this.view = a.dataset.v; this.render(); window.scrollTo(0, 0); });
@@ -684,7 +633,7 @@ const PW = {
           <td title="${fail ? 'Désactivé jusqu\'au ' + fdt(st.disabledTill) : ''}">${!i.enable ? '<span class="badge">Désactivé</span>' : fail ? '<span class="badge err">En échec</span>' : '<span class="badge ok">OK</span>'}</td>
           <td class="num muted">${s.numberOfQueries ?? ''}${s.numberOfFailedQueries ? ` <span style="color:var(--danger)" title="échecs">(${s.numberOfFailedQueries})</span>` : ''}</td>
           <td class="num muted">${s.numberOfGrabs ?? ''}</td><td class="num muted">${s.averageResponseTime ? s.averageResponseTime + ' ms' : ''}</td>
-          <td style="white-space:nowrap"><button class="iconbtn" data-test="${i.id}" title="Tester">✓</button> <button class="iconbtn" data-edit="${i.id}" title="Modifier">✎</button> <button class="iconbtn danger" data-del="${i.id}" title="Supprimer">✕</button></td></tr>`; }).join('') + '</tbody></table>';
+          <td style="white-space:nowrap"><button class="iconbtn" data-test="${i.id}" title="Tester">${ic('check')}</button> <button class="iconbtn" data-edit="${i.id}" title="Modifier">${ic('pencil')}</button> <button class="iconbtn danger" data-del="${i.id}" title="Supprimer">${ic('trash')}</button></td></tr>`; }).join('') + '</tbody></table>';
     const byId = id => this.idx.find(i => i.id === +id);
     main.querySelectorAll('[data-en]').forEach(c => c.onchange = async () => {
       const i = byId(c.dataset.en);
@@ -693,8 +642,8 @@ const PW = {
     });
     main.querySelectorAll('[data-test]').forEach(b => b.onclick = async () => {
       const i = byId(b.dataset.test); b.innerHTML = '<span class="spinner"></span>';
-      try { await arrApi('prowlarr', 'POST', 'indexer/test', i); toast(`${i.name} répond ✓`); } catch (e) { toast(`${i.name} : ${e.message}`, true); }
-      b.textContent = '✓';
+      try { await arrApi('prowlarr', 'POST', 'indexer/test', i); toast(`${i.name} répond`); } catch (e) { toast(`${i.name} : ${e.message}`, true); }
+      b.innerHTML = ic('check');
     });
     main.querySelectorAll('[data-edit]').forEach(b => b.onclick = async () => this.form(await aget('prowlarr', 'indexer/' + b.dataset.edit), true));
     main.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
@@ -747,13 +696,13 @@ const PW = {
         <td class="num" style="color:${(r.seeders || 0) > 0 ? 'var(--ok)' : 'var(--muted)'}">${r.protocol === 'torrent' ? (r.seeders ?? '?') : '—'}</td>
         <td class="num muted">${r.protocol === 'torrent' ? (r.leechers ?? '?') : '—'}</td><td class="num muted">${r.grabs ?? ''}</td>
         <td class="muted" style="font-size:12px">${esc((r.categories || []).map(c => c.name).slice(0, 2).join(', '))}</td>
-        <td style="white-space:nowrap"><button class="iconbtn" data-qb="${i}" title="Ajouter à qBittorrent">🧲</button> <button class="iconbtn" data-grab="${i}" title="Envoyer via le client configuré dans Prowlarr">⤓</button></td></tr>`).join('') + '</tbody></table>';
+        <td style="white-space:nowrap"><button class="iconbtn" data-qb="${i}" title="Ajouter à qBittorrent">${ic('magnet')}</button> <button class="iconbtn" data-grab="${i}" title="Envoyer via le client configuré dans Prowlarr">${ic('download')}</button></td></tr>`).join('') + '</tbody></table>';
     res.querySelectorAll('th[data-k]').forEach(t => t.onclick = () => { const nk = t.dataset.k; this.sortDir = this.sortKey === nk ? -(this.sortDir || -1) : (['title', 'indexer'].includes(nk) ? 1 : -1); this.sortKey = nk; this.renderResults(); });
     const rows = R;
     res.querySelectorAll('[data-grab]').forEach(b => b.onclick = async () => {
       const r = rows[+b.dataset.grab]; b.innerHTML = '<span class="spinner"></span>';
-      try { await arrApi('prowlarr', 'POST', 'search', { guid: r.guid, indexerId: r.indexerId }); b.textContent = '✓'; toast('Envoyé au client de téléchargement de Prowlarr'); }
-      catch (e) { b.textContent = '⤓'; toast(e.message + ' — essaie le bouton 🧲 (qBittorrent)', true); }
+      try { await arrApi('prowlarr', 'POST', 'search', { guid: r.guid, indexerId: r.indexerId }); b.innerHTML = ic('check'); toast('Envoyé au client de téléchargement de Prowlarr'); }
+      catch (e) { b.innerHTML = ic('download'); toast(e.message + ' — essaie le bouton aimant (qBittorrent)', true); }
     });
     res.querySelectorAll('[data-qb]').forEach(b => b.onclick = async () => {
       const r = rows[+b.dataset.qb]; const url = r.magnetUrl || r.downloadUrl;
@@ -764,8 +713,8 @@ const PW = {
         const fd = new FormData(); fd.append('urls', url);
         const cat = (r.categories || []).some(c => String(c.id).startsWith('2')) ? 'radarr' : '';
         if (cat && QB.cats && QB.cats[cat]) fd.append('category', cat);
-        await qb('torrents/add', fd, true); b.textContent = '✓'; toast('Ajouté à qBittorrent');
-      } catch (e) { b.textContent = '🧲'; toast(e.message, true); }
+        await qb('torrents/add', fd, true); b.innerHTML = ic('check'); toast('Ajouté à qBittorrent');
+      } catch (e) { b.innerHTML = ic('magnet'); toast(e.message, true); }
     });
   },
 
@@ -777,13 +726,13 @@ const PW = {
       this.apps.map(a => { const [l, c] = lvl[a.syncLevel] || [a.syncLevel, ''];
         const url = (a.fields || []).find(f => f.name === 'baseUrl')?.value || '';
         return `<tr><td>${esc(a.name)}</td><td class="muted">${esc(a.implementationName || a.implementation)}</td><td><span class="badge ${c}">${l}</span></td>
-          <td class="muted" style="font-size:12px">${esc(url)}</td><td><button class="iconbtn" data-t="${a.id}" title="Tester la connexion">✓</button></td></tr>`; }).join('') + '</tbody></table>'
+          <td class="muted" style="font-size:12px">${esc(url)}</td><td><button class="iconbtn" data-t="${a.id}" title="Tester la connexion">${ic('check')}</button></td></tr>`; }).join('') + '</tbody></table>'
       + `<p class="muted" style="font-size:13px;margin-top:14px">« Synchroniser les applis » (en haut) envoie la liste des indexeurs à ces applications.</p>`
       : '<div class="empty">Aucune application reliée à Prowlarr</div>';
     main.querySelectorAll('[data-t]').forEach(b => b.onclick = async () => {
       const a = this.apps.find(x => x.id === +b.dataset.t); b.innerHTML = '<span class="spinner"></span>';
-      try { await arrApi('prowlarr', 'POST', 'applications/test', a); toast(`${a.name} répond ✓`); } catch (e) { toast(`${a.name} : ${e.message}`, true); }
-      b.textContent = '✓';
+      try { await arrApi('prowlarr', 'POST', 'applications/test', a); toast(`${a.name} répond`); } catch (e) { toast(`${a.name} : ${e.message}`, true); }
+      b.innerHTML = ic('check');
     });
   },
 
@@ -800,7 +749,7 @@ const PW = {
       recs.map(r => { const [l, c] = ev[r.eventType] || [r.eventType, '']; const d = r.data || {};
         return `<tr><td class="muted">${fdt(r.date)}</td><td><span class="badge ${c}">${l}</span></td><td>${esc(names[r.indexerId] || '')}</td>
         <td class="muted" style="font-size:12px;word-break:break-all">${esc(d.grabTitle || d.query || '')}${d.source ? ` <span style="opacity:.7">· ${esc(d.source)}</span>` : ''}</td>
-        <td>${r.successful ? '<span style="color:var(--ok)">✓</span>' : '<span style="color:var(--danger)">✕</span>'}</td><td class="num muted">${d.elapsedTime ? d.elapsedTime + ' ms' : ''}</td></tr>`; }).join('') + '</tbody></table>';
+        <td>${r.successful ? `<span style="color:var(--ok)">${ic('check')}</span>` : `<span style="color:var(--danger)">${ic('close')}</span>`}</td><td class="num muted">${d.elapsedTime ? d.elapsedTime + ' ms' : ''}</td></tr>`; }).join('') + '</tbody></table>';
   },
 
   // ---------- ajout / modification d'indexeur ----------
@@ -856,7 +805,7 @@ const PW = {
       </div>
       ${adv.length ? `<details style="margin-top:14px"><summary>Réglages avancés (${adv.length})</summary><div class="formgrid" style="margin-top:12px">${adv.map(fieldHtml).join('')}</div></details>` : ''}
       <div class="err" id="ffErr"></div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px">${isEdit ? '' : '<button id="ffBack">← Retour</button>'}<button id="ffTest">✓ Tester</button><button class="primary" id="ffSave">${isEdit ? 'Enregistrer' : 'Ajouter'}</button></div>`);
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px">${isEdit ? '' : `<button id="ffBack">${ic('back')}Retour</button>`}<button id="ffTest">Tester</button><button class="primary" id="ffSave">${isEdit ? 'Enregistrer' : 'Ajouter'}</button></div>`);
     const collect = () => {
       const o = JSON.parse(JSON.stringify(def));
       o.name = body.querySelector('#ff__name').value.trim() || def.name;
@@ -882,8 +831,8 @@ const PW = {
     if (!isEdit) body.querySelector('#ffBack').onclick = () => this.addSheet();
     body.querySelector('#ffTest').onclick = async () => {
       const b = body.querySelector('#ffTest'); b.innerHTML = '<span class="spinner"></span>'; err();
-      try { await arrApi('prowlarr', 'POST', 'indexer/test', collect()); toast('Connexion à l\'indexeur réussie ✓'); } catch (e) { err(e.message); }
-      b.textContent = '✓ Tester';
+      try { await arrApi('prowlarr', 'POST', 'indexer/test', collect()); toast('Connexion à l\'indexeur réussie'); } catch (e) { err(e.message); }
+      b.textContent = 'Tester';
     };
     body.querySelector('#ffSave').onclick = async () => {
       const b = body.querySelector('#ffSave'); b.disabled = true; b.innerHTML = '<span class="spinner"></span>'; err();

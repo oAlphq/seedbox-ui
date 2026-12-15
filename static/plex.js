@@ -108,50 +108,50 @@ function recommend(versions, st = PX.settings) {
     verdict = 'conv' + t.mbps; chip = `1080p ${t.mbps}`;
     headline = `Sur batterie : convertir en 1080p ${t.mbps} Mbps`;
     setting = `Quality → Convert → ${t.label}`;
-    lines.push({ k: '🎯', lvl: 'ok', t: `Débit vidéo du fichier : ${v.vMbps ? (v.vExact ? '' : '≈ ') + f1(v.vMbps) + ' Mbps' : 'inconnu'} → règle : ${v.vMbps < 6 ? 'moins de 6 Mbps → 10 Mbps' : v.vMbps <= 15 ? '6 à 15 Mbps → 12 Mbps' : 'plus de 15 Mbps → 20 Mbps'}. Plus haut ne serait pas plus beau, juste plus de Wi-Fi.` });
-    lines.push({ k: '🔋', lvl: 'ok', t: v.hdr && v.hdr !== 'HDR ?'
+    lines.push({ k: 'target', lvl: 'ok', t: `Débit vidéo du fichier : ${v.vMbps ? (v.vExact ? '' : '≈ ') + f1(v.vMbps) + ' Mbps' : 'inconnu'} → règle : ${v.vMbps < 6 ? 'moins de 6 Mbps → 10 Mbps' : v.vMbps <= 15 ? '6 à 15 Mbps → 12 Mbps' : 'plus de 15 Mbps → 20 Mbps'}. Plus haut ne serait pas plus beau, juste plus de Wi-Fi.` });
+    lines.push({ k: 'battery', lvl: 'ok', t: v.hdr && v.hdr !== 'HDR ?'
       ? `Batterie : ton ${ipad ? 'iPad' : 'Mac'} reçoit du 1080p simple, sans ${v.hdr} — plus de conversion HDR image par image (c'est elle qui vidait la batterie : ~17 %/h mesuré en 4K Dolby Vision, contre ~10 %/h attendus en 1080p).`
       : `Batterie : du 1080p est bien plus léger à décoder et à recevoir que la 4K.` });
-    lines.push({ k: '👁', lvl: 'ok', t: `Image : sur un écran de ${dev.w} px de large, la différence 4K / 1080p se voit à peine.${ipad && v.hdr && v.hdr !== 'HDR ?' ? ' Sur l\'iPad Pro tu perds en revanche le HDR, qui lui se voit : garde l\'Original si tu es branché.' : ''}` });
-    if (v.total > v.vMbps * 1.6 && v.vExact) lines.push({ k: 'ℹ️', lvl: 'info', t: `Le débit total (${f1(v.total)} Mbps) est gonflé par les pistes audio : c'est bien le débit vidéo (${f1(v.vMbps)}) qui compte.` });
-    lines.push({ k: '🗄', lvl: 'mid', t: 'La conversion est faite par la seedbox : si l\'image se fige ou charge souvent, descends d\'un cran.' });
+    lines.push({ k: 'eye', lvl: 'ok', t: `Image : sur un écran de ${dev.w} px de large, la différence 4K / 1080p se voit à peine.${ipad && v.hdr && v.hdr !== 'HDR ?' ? ' Sur l\'iPad Pro tu perds en revanche le HDR, qui lui se voit : garde l\'Original si tu es branché.' : ''}` });
+    if (v.total > v.vMbps * 1.6 && v.vExact) lines.push({ k: 'info', lvl: 'info', t: `Le débit total (${f1(v.total)} Mbps) est gonflé par les pistes audio : c'est bien le débit vidéo (${f1(v.vMbps)}) qui compte.` });
+    lines.push({ k: 'server', lvl: 'mid', t: 'La conversion est faite par la seedbox : si l\'image se fige ou charge souvent, descends d\'un cran.' });
   } else if (v.res === '4K') {
     verdict = 'orig'; chip = 'Original';
     headline = 'Branché : qualité originale';
     setting = 'Quality → Play Original Quality';
-    lines.push({ k: '🔌', lvl: 'ok', t: `Sur secteur, la batterie ne compte plus : profite de la vraie 4K${v.hdr && v.hdr !== 'HDR ?' ? ' ' + v.hdr : ''}, sans conversion par la seedbox.` });
-    if (versions.length > 1 && v1080) lines.push({ k: '🔋', lvl: 'info', t: 'Sur batterie, choisis plutôt la version 1080p de ce film (Lire la version…) : aucune conversion nécessaire.' });
-    else { const t = convTarget(v.vMbps || 8); lines.push({ k: '🔋', lvl: 'info', t: `Sur batterie, passe en ${t.label}.` }); }
+    lines.push({ k: 'plug', lvl: 'ok', t: `Sur secteur, la batterie ne compte plus : profite de la vraie 4K${v.hdr && v.hdr !== 'HDR ?' ? ' ' + v.hdr : ''}, sans conversion par la seedbox.` });
+    if (versions.length > 1 && v1080) lines.push({ k: 'battery', lvl: 'info', t: 'Sur batterie, choisis plutôt la version 1080p de ce film (Lire la version…) : aucune conversion nécessaire.' });
+    else { const t = convTarget(v.vMbps || 8); lines.push({ k: 'battery', lvl: 'info', t: `Sur batterie, passe en ${t.label}.` }); }
   } else {
     verdict = 'orig'; chip = 'Original';
     headline = versions.length > 1 && v === v1080 ? 'Choisis la version 1080p' : `Déjà en ${v.res} : rien à convertir`;
     setting = versions.length > 1 && v === v1080 ? `Lire la version… → 1080p, puis Play Original Quality` : 'Quality → Play Original Quality';
-    lines.push({ k: '✅', lvl: 'ok', t: versions.length > 1 && v === v1080
+    lines.push({ k: 'check', lvl: 'ok', t: versions.length > 1 && v === v1080
       ? `Ce film existe aussi en 4K, mais la version 1080p se lit telle quelle : pas de conversion, pas de traitement HDR, batterie ménagée.`
       : `Fichier ${v.res} : lu tel quel, c'est le plus économe (pas de conversion, décodage léger).` });
-    if (v.hdr && v.hdr !== 'HDR ?') lines.push({ k: '🎨', lvl: 'mid', t: `Ce fichier est en ${v.hdr} : ${ipad ? 'l\'écran de l\'iPad l\'affiche en vrai HDR' : 'le Mac doit l\'adapter à son écran, ce qui coûte un peu de batterie'}.` });
+    if (v.hdr && v.hdr !== 'HDR ?') lines.push({ k: 'palette', lvl: 'mid', t: `Ce fichier est en ${v.hdr} : ${ipad ? 'l\'écran de l\'iPad l\'affiche en vrai HDR' : 'le Mac doit l\'adapter à son écran, ce qui coûte un peu de batterie'}.` });
   }
 
   // Audio et sous-titres (fiche détaillée nécessaire)
   const au = bestAudio(v);
   if (au) {
-    if (au.pick && au.anyHeavy) lines.push({ k: '🔊', lvl: 'ok', t: `Audio : choisis « ${au.pick.displayTitle || au.pick.title} » plutôt que la piste DTS / TrueHD, que ${ipad ? 'l\'iPad' : 'le processeur du Mac'} devrait décoder.` });
-    else if (au.pick) lines.push({ k: '🔊', lvl: 'ok', t: `Audio : « ${au.pick.displayTitle || au.pick.title} », piste légère ✓` });
-    else if (au.heavyOnly) lines.push({ k: '🔊', lvl: 'mid', t: 'Audio : uniquement des pistes DTS / TrueHD — plus gourmandes. Rien de mieux disponible pour ce film.' });
+    if (au.pick && au.anyHeavy) lines.push({ k: 'audio', lvl: 'ok', t: `Audio : choisis « ${au.pick.displayTitle || au.pick.title} » plutôt que la piste DTS / TrueHD, que ${ipad ? 'l\'iPad' : 'le processeur du Mac'} devrait décoder.` });
+    else if (au.pick) lines.push({ k: 'audio', lvl: 'ok', t: `Audio : « ${au.pick.displayTitle || au.pick.title} », piste légère` });
+    else if (au.heavyOnly) lines.push({ k: 'audio', lvl: 'mid', t: 'Audio : uniquement des pistes DTS / TrueHD — plus gourmandes. Rien de mieux disponible pour ce film.' });
   }
   const sb = bestSubs(v);
   if (sb) {
     const choice = [sb.forced && `« ${sb.forced.displayTitle} » (forcés)`, sb.full && `« ${sb.full.displayTitle} » (complets)`].filter(Boolean);
-    if (choice.length) lines.push({ k: '💬', lvl: 'ok', t: `Sous-titres : ${choice.join(' ou ')}${sb.hasImage ? ' — évite les PGS, que la seedbox doit incruster dans l\'image' : ''}.` });
-    else if (sb.onlyImage) lines.push({ k: '💬', lvl: 'mid', t: 'Sous-titres : uniquement en PGS (image) — ils obligent la seedbox à les incruster, à éviter pendant une conversion.' });
+    if (choice.length) lines.push({ k: 'subs', lvl: 'ok', t: `Sous-titres : ${choice.join(' ou ')}${sb.hasImage ? ' — évite les PGS, que la seedbox doit incruster dans l\'image' : ''}.` });
+    else if (sb.onlyImage) lines.push({ k: 'subs', lvl: 'mid', t: 'Sous-titres : uniquement en PGS (image) — ils obligent la seedbox à les incruster, à éviter pendant une conversion.' });
   }
-  if (!v.detailed && v.res === '4K') lines.push({ k: '⏳', lvl: 'info', t: 'Débit estimé : ouvre la fiche pour la valeur exacte (et les pistes audio / sous-titres).' });
-  if (versions.length > 1) lines.unshift({ k: '🗂', lvl: 'info', t: `${versions.length} versions sur le serveur : ${versions.map(x => x.res + (x.hdr && x.hdr !== 'HDR ?' ? ' ' + x.hdr : '')).join(' / ')}.` });
+  if (!v.detailed && v.res === '4K') lines.push({ k: 'time', lvl: 'info', t: 'Débit estimé : ouvre la fiche pour la valeur exacte (et les pistes audio / sous-titres).' });
+  if (versions.length > 1) lines.unshift({ k: 'layers', lvl: 'info', t: `${versions.length} versions sur le serveur : ${versions.map(x => x.res + (x.hdr && x.hdr !== 'HDR ?' ? ' ' + x.hdr : '')).join(' / ')}.` });
   return { verdict, headline, setting, chip, lines, version: v, versions };
 }
 
 const VERDICT = {
-  orig: { cls: 'ok', icon: '✓', short: 'Original' },
+  orig: { cls: 'ok', icon: ic('check'), short: 'Original' },
   conv10: { cls: 'dl', icon: '10', short: '1080p 10 Mbps' },
   conv12: { cls: 'dl', icon: '12', short: '1080p 12 Mbps' },
   conv20: { cls: 'warn', icon: '20', short: '1080p 20 Mbps' },
@@ -165,38 +165,12 @@ function itemReco(it) {
 // ---------------------------------------------------------------------------------------------
 // Interface
 // ---------------------------------------------------------------------------------------------
-(function () {
-  const css = `
-    .px-badge { position: absolute; top: 7px; left: 7px; right: 7px; display: flex; justify-content: space-between; pointer-events: none; }
-    .px-chip { font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: rgba(15,17,21,.82); border: 1px solid var(--line); backdrop-filter: blur(6px); }
-    .px-chip.ok { color: var(--ok); border-color: rgba(48,164,108,.6); } .px-chip.warn { color: #f5a524; border-color: rgba(245,165,36,.6); }
-    .px-chip.err { color: var(--danger); border-color: rgba(229,72,77,.6); }
-    .px-reco { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: var(--panel2); margin-top: 14px; }
-    .px-reco h3 { margin: 0 0 4px; font-size: 16px; } .px-reco .set { font-size: 15px; margin: 8px 0 10px; }
-    .px-reco .set b { color: var(--accent); }
-    .px-line { display: flex; gap: 10px; font-size: 13px; line-height: 1.45; margin: 7px 0; }
-    .px-line .k { width: 22px; flex: none; text-align: center; }
-    .px-line.bad { color: #ff8a8d; } .px-line.warn { color: #f5c26b; }
-    .px-tech { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .px-ep { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid #1c2029; cursor: pointer; }
-    .px-ep:hover { background: var(--panel); }
-    .px-ep .n { width: 54px; flex: none; color: var(--muted); font-size: 12px; }
-    .px-ep .t { flex: 1; min-width: 0; font-size: 13px; }
-    .px-set select { max-width: 200px; }
-    .seg { display: inline-flex; background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 3px; gap: 3px; }
-    .seg button { border: none; background: transparent; padding: 5px 12px; border-radius: 6px; color: var(--muted); }
-    .seg button.on { background: var(--panel2); color: var(--text); box-shadow: 0 0 0 1px var(--line); }
-    .px-chip.dl { color: var(--accent); border-color: rgba(79,140,255,.6); }
-  `;
-  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-})();
-
 async function plexInit() {
   if (document.getElementById('plexView')) return;
   const nav = document.querySelector('.tabs');
   const b = document.createElement('button');
   b.dataset.tab = 'plex'; b.style.order = 9;
-  b.innerHTML = '<i>🎞️</i><span>Plex</span>';
+  b.innerHTML = `<i>${ic('play')}</i><span>Plex</span>`;
   b.onclick = () => switchTab('plex');
   nav.appendChild(b);
   const v = document.createElement('div');
@@ -255,7 +229,7 @@ function pxLogin(st) {
       const poll = async () => {
         if (Date.now() - t0 > 10 * 60 * 1000) { $('#pxPin').textContent = 'Délai dépassé, recommence.'; return; }
         const r = await api('/api/plex/pin/' + p.id).catch(() => ({}));
-        if (r.done) { if (r.connected) { toast('Plex connecté ✓'); pxEnter(); } else $('#pxPin').textContent = r.error || 'Compte connecté, mais aucun serveur Plex joignable.'; return; }
+        if (r.done) { if (r.connected) { toast('Plex connecté'); pxEnter(); } else $('#pxPin').textContent = r.error || 'Compte connecté, mais aucun serveur Plex joignable.'; return; }
         setTimeout(poll, 2000);
       };
       setTimeout(poll, 2500);
@@ -267,10 +241,10 @@ function pxBuild() {
   const s = PX.settings;
   PX.el.innerHTML = `
     <div class="toolbar px-set">
-      <select id="pxMac"><option value="air13">💻 MacBook Air 13"</option><option value="air15">💻 MacBook Air 15"</option><option value="ipadpro11">📱 iPad Pro 11" (M5)</option></select>
-      <div class="seg" id="pxPower"><button data-p="battery">🔋 Sur batterie</button><button data-p="plugged">🔌 Branché</button></div>
+      <select id="pxMac"><option value="air13">MacBook Air 13"</option><option value="air15">MacBook Air 15"</option><option value="ipadpro11">iPad Pro 11" (M5)</option></select>
+      <div class="seg" id="pxPower"><button data-p="battery">${ic('battery')}Sur batterie</button><button data-p="plugged">${ic('plug')}Branché</button></div>
       <div class="ar-stats" id="pxStats"></div>
-      <input type="text" id="pxFilter" placeholder="Filtrer…" style="width:170px;margin-left:10px">
+      <input type="text" id="pxFilter" placeholder="Filtrer…">
     </div>
     <div class="ar-layout"><aside class="ar-side" id="pxSide"></aside><div class="ar-main" id="pxMain"><div class="empty"><span class="spinner"></span> Chargement…</div></div></div>`;
   $('#pxMac').value = MACS[s.mac] ? s.mac : 'air13';
@@ -316,10 +290,10 @@ function pxRender() {
   const isMovie = sec && sec.type === 'movie';
   const recos = new Map(isMovie ? items.map(it => [it.ratingKey, itemReco(it)]) : []);
   const count = f => items.filter(it => f(recos.get(it.ratingKey))).length;
-  const F = [['all', 'Tous', () => true], ['orig', '✓ Qualité originale', r => r && r.verdict === 'orig'],
+  const F = [['all', 'Tous', () => true], ['orig', 'Qualité originale', r => r && r.verdict === 'orig'],
              ['conv10', '1080p · 10 Mbps', r => r && r.verdict === 'conv10'], ['conv12', '1080p · 12 Mbps', r => r && r.verdict === 'conv12'],
              ['conv20', '1080p · 20 Mbps', r => r && r.verdict === 'conv20']];
-  let side = '<h4>Bibliothèques</h4>' + PX.sections.map(s => sideLink(`data-sec="${s.key}"`, `${s.type === 'movie' ? '🎬' : '📺'} ${esc(s.title)}`, PX.items[s.key] ? PX.items[s.key].length : '', s.key === PX.view)).join('');
+  let side = '<h4>Bibliothèques</h4>' + PX.sections.map(s => sideLink(`data-sec="${s.key}"`, `${ic(s.type === 'movie' ? 'film' : 'tv')}${esc(s.title)}`, PX.items[s.key] ? PX.items[s.key].length : '', s.key === PX.view)).join('');
   if (isMovie) side += `<h4>${PX.settings.power === 'plugged' ? 'Réglage (branché)' : 'Réglage sur batterie'}</h4>` + F.map(([k, l, fn]) => sideLink(`data-f="${k}"`, l, count(fn), PX.filter === k)).join('');
   side += `<h4>Serveur</h4><div class="muted" style="font-size:12px;padding:0 9px">${esc(PX.server?.server || '')}${PX.server?.relay ? ' (relais Plex)' : ''}<br><a class="link" id="pxOut">Changer de compte</a></div>`;
   $('#pxSide').innerHTML = side;
@@ -339,7 +313,7 @@ function pxRender() {
     const res = r ? r.version.res : '';
     return `<div class="pcard" data-k="${it.ratingKey}" title="${esc(it.title)}${it.year ? ` (${it.year})` : ''}">
       <div class="pimg" style="background-image:url('${pimg(it.thumb)}')"></div>
-      ${r ? `<div class="px-badge"><span class="px-chip">${res}${r.versions.length > 1 ? ` +${r.versions.length - 1}` : ''}</span><span class="px-chip ${vd.cls}" title="${esc(r.headline)}">${vd.cls === 'ok' ? '✓' : '→ ' + r.chip}</span></div>` : ''}
+      ${r ? `<div class="px-badge"><span class="px-chip">${res}${r.versions.length > 1 ? ` +${r.versions.length - 1}` : ''}</span><span class="px-chip ${vd.cls}" title="${esc(r.headline)}">${vd.cls === 'ok' ? ic('check') : r.chip}</span></div>` : ''}
       <div class="pmeta"><div class="pt">${esc(it.title)}</div>
         <div class="ps"><span>${it.year || (it.childCount ? it.childCount + ' saison(s)' : '')}</span><span>${r ? `<span style="color:var(--${vd.cls === 'ok' ? 'ok' : 'accent'})">${vd.short}</span>` : (it.leafCount ? it.leafCount + ' ép.' : '')}</span></div></div>
     </div>`; }).join('')}</div>`;
@@ -352,9 +326,9 @@ function recoHtml(r) {
   const chips = [v.res, v.hdr && v.hdr !== 'HDR ?' ? v.hdr : '', v.codec.toUpperCase(),
                  v.vMbps ? `vidéo ${v.vExact ? '' : '≈'}${f1(v.vMbps)} Mbps` : '', v.size ? fmtSize(v.size) : ''].filter(Boolean);
   return `<div class="px-reco">
-    <h3><span class="badge ${vd.cls}" style="font-size:12px;margin-right:6px">${PX.settings.power === 'plugged' ? '🔌' : '🔋'}</span>${esc(r.headline)}</h3>
+    <h3><span class="badge ${vd.cls}" style="margin-right:8px">${ic(PX.settings.power === 'plugged' ? 'plug' : 'battery')}</span>${esc(r.headline)}</h3>
     <div class="set">Dans Plex : <b>${esc(r.setting)}</b></div>
-    ${r.lines.map(l => `<div class="px-line ${l.lvl}"><span class="k">${l.k}</span><span>${esc(l.t)}</span></div>`).join('')}
+    ${r.lines.map(l => `<div class="px-line ${l.lvl}"><span class="k">${ic(l.k)}</span><span>${esc(l.t)}</span></div>`).join('')}
     <div class="px-tech">${chips.map(c => `<span class="badge">${esc(c)}</span>`).join('')}</div>
     ${r.versions.length > 1 ? `<div class="section-t">Toutes les versions</div>${r.versions.map(x => `<div class="muted" style="font-size:12px;margin:3px 0">${x === v ? '→ ' : '• '}${esc([x.res, x.hdr && x.hdr !== 'HDR ?' ? x.hdr : '', x.codec.toUpperCase(), x.vMbps ? 'vidéo ' + f1(x.vMbps) + ' Mbps' : '', x.size ? fmtSize(x.size) : ''].filter(Boolean).join(' · '))}</div>`).join('')}` : ''}
   </div>`;
