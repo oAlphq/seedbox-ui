@@ -55,6 +55,7 @@ CONF = load_conf()
 BASE = CONF.get("base", "/seedboxui").rstrip("/")
 RP_ID = CONF.get("rp_id") or f"{CONF['username']}.{CONF['host']}"
 ORIGIN = CONF.get("origin") or f"https://{RP_ID}"
+A.ALLOWED_HOSTS.add(RP_ID)   # app.py refuse tout autre en-tête Host / Origin
 
 
 # =========================================================================== accès local
@@ -244,9 +245,10 @@ class LocalSession:
         return True
 
     def token_ok(self, tok):
-        # le jeton (en-tête X-Token ou paramètre t) doit être celui du cookie de session
+        # le jeton (en-tête X-Token ou paramètre t) doit correspondre au cookie de session
         cookie = request.cookies.get(COOKIE)
-        return bool(tok) and bool(cookie) and hmac.compare_digest(str(tok), str(cookie)) and SESSIONS.valid(cookie)
+        return (bool(tok) and bool(cookie) and hmac.compare_digest(str(tok), csrf_token(cookie))
+                and SESSIONS.valid(cookie))
 
     def new_sftp(self):
         return LocalSFTP()
@@ -320,6 +322,11 @@ def add_fail(ip):
     time.sleep(1.0)   # ralentit les essais en rafale
 
 
+def csrf_token(session_tok):
+    """Jeton donné à la page : dérivé du cookie de session sans le révéler (il peut se retrouver dans une URL)."""
+    return hmac.new(session_tok.encode(), b"seedboxui-csrf", "sha256").hexdigest()
+
+
 def set_session_cookie(resp, tok):
     resp.set_cookie(COOKIE, tok, max_age=SESSION_DAYS * 86400, httponly=True, secure=ORIGIN.startswith("https"),
                     samesite="Strict", path=(BASE + "/") if BASE else "/")
@@ -337,7 +344,7 @@ def logged_in():
 
 def login_success(how):
     tok = SESSIONS.create(how)
-    resp = make_response(jsonify(ok=True, token=tok, info=S.info))
+    resp = make_response(jsonify(ok=True, token=csrf_token(tok), info=S.info))
     A.qbit.autoconnect_background()
     A.arr.background_warmup()
     A.plex.warmup()
@@ -356,11 +363,6 @@ DESKTOP_ONLY = {"/api/connect", "/api/touchid", "/api/connect_touchid", "/api/fo
 def guard():
     if request.path in DESKTOP_ONLY:
         return jsonify(error="Indisponible sur la version web."), 404
-    # Protection CSRF supplémentaire : les requêtes qui modifient doivent venir de la page elle-même
-    if request.method in ("POST", "PUT", "DELETE") and request.path.startswith("/api/"):
-        origin = request.headers.get("Origin")
-        if origin and origin != ORIGIN and not origin.startswith("http://localhost") and not origin.startswith("http://127.0.0.1"):
-            return jsonify(error="Origine refusée."), 403
 
 
 @app.after_request
@@ -368,6 +370,9 @@ def security_headers(resp):
     resp.headers.setdefault("X-Content-Type-Options", "nosniff")
     resp.headers.setdefault("Referrer-Policy", "same-origin")
     resp.headers.setdefault("X-Frame-Options", "DENY")
+    resp.headers.setdefault("Content-Security-Policy", "frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'")
+    if ORIGIN.startswith("https"):
+        resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
     return resp
 
 
@@ -389,7 +394,7 @@ app.view_functions["index"] = index_server
 def status_server():
     tok = current_session()
     if tok:
-        return jsonify(connected=True, mode="server", info=S.info, token=tok)
+        return jsonify(connected=True, mode="server", info=S.info, token=csrf_token(tok))
     return jsonify(connected=False, mode="server", passkeys=len(CONF.get("passkeys", [])),
                    who=f"{CONF['username']}@{CONF['host']}", locked=locked_for(client_ip()))
 

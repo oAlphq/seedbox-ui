@@ -10,8 +10,10 @@ import posixpath
 import secrets
 import shlex
 import stat
+import sys
 import threading
 import webbrowser
+from urllib.parse import urlparse
 from datetime import datetime
 from functools import wraps
 
@@ -23,6 +25,12 @@ from flask import Flask, Response, jsonify, request, send_from_directory, stream
 HOST = "127.0.0.1"
 PORT = int(os.environ.get("SEEDBOX_UI_PORT", "8765"))
 CHUNK = 1024 * 1024  # 1 Mo
+# Noms d'hôte acceptés dans l'en-tête Host / Origin (parade au DNS rebinding et au CSRF) ;
+# server.py y ajoute le nom public de la version web.
+ALLOWED_HOSTS = {"127.0.0.1", "localhost"}
+# Empreintes des serveurs SSH déjà vus (confiance à la première connexion, refus si la clé change)
+KNOWN_HOSTS = os.path.expanduser("~/Library/Application Support/SeedboxUI/known_hosts" if sys.platform == "darwin"
+                                 else "~/.config/seedboxui/known_hosts")
 
 import mimetypes  # noqa: E402
 mimetypes.add_type("application/manifest+json", ".webmanifest")
@@ -42,7 +50,10 @@ class Session:
     def connect(self, host, port, username, password=None, key_path=None):
         self.close()
         client = paramiko.SSHClient()
-        client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+        os.makedirs(os.path.dirname(KNOWN_HOSTS), exist_ok=True)
+        open(KNOWN_HOSTS, "a").close()
+        client.load_host_keys(KNOWN_HOSTS)
+        client.set_missing_host_key_policy(paramiko.AutoAddPolicy())  # enregistre la clé au 1er contact
         kwargs = dict(hostname=host, port=port, username=username, timeout=15,
                       banner_timeout=15, auth_timeout=15)
         if key_path:
@@ -126,11 +137,25 @@ def is_dir(sftp, path):
 
 
 # --------------------------------------------------------------------------- pages
+@app.before_request
+def guard_origin():
+    # DNS rebinding : une page web hostile ne peut pas se faire passer pour 127.0.0.1 (en-tête Host vérifié)
+    if request.host.rsplit(":", 1)[0].lower() not in ALLOWED_HOSTS:
+        return jsonify(error="Hôte refusé."), 403
+    # CSRF : une requête qui modifie quelque chose doit venir de la page elle-même
+    if request.method not in ("GET", "HEAD", "OPTIONS"):
+        origin = request.headers.get("Origin")
+        if origin and urlparse(origin).hostname not in ALLOWED_HOSTS:
+            return jsonify(error="Origine refusée."), 403
+
+
 @app.after_request
 def no_cache(resp):
     # La fenêtre de l'appli ne doit jamais garder une ancienne version de l'interface
     if request.path == "/" or request.path.startswith("/static/"):
         resp.headers["Cache-Control"] = "no-store, max-age=0"
+    elif request.path.startswith("/api/"):
+        resp.headers.setdefault("Cache-Control", "no-store")   # jetons et listes de fichiers : jamais en cache
     return resp
 
 
@@ -169,6 +194,9 @@ def do_connect(host, port, username, password, key_path):
     try:
         info = S.connect(host, port, username, password, key_path)
         return info, None
+    except paramiko.BadHostKeyException:
+        return None, (jsonify(error=f"La clé SSH de « {host} » a changé : connexion refusée (possible interception). "
+                                    f"Si le changement est normal, supprime la ligne de {host} dans {KNOWN_HOSTS}."), 403)
     except paramiko.AuthenticationException:
         return None, (jsonify(error="Identifiants refusés par le serveur."), 401)
     except Exception as e:
@@ -325,7 +353,7 @@ def api_delete():
     paths = [clean(p) for p in d["paths"]]
     home = S.info.get("home", "/")
     for p in paths:
-        if p in ("/", home) or len(p) < 2:
+        if home == p or home.startswith(p.rstrip("/") + "/"):   # « / », « // », « /home », le dossier perso
             return jsonify(error=f"Suppression refusée pour {p}"), 400
     # rm -rf côté serveur : beaucoup plus rapide que la suppression récursive en SFTP
     cmd = "rm -rf -- " + " ".join(shlex.quote(p) for p in paths)
@@ -408,7 +436,7 @@ def api_download_dir(path):
     """Téléchargement d'un dossier : archive tar créée à la volée côté serveur."""
     parent, base = posixpath.split(path)
     chan = S.client.get_transport().open_session()
-    chan.exec_command(f"tar -cf - -C {shlex.quote(parent)} {shlex.quote(base)}")
+    chan.exec_command(f"tar -cf - -C {shlex.quote(parent)} -- {shlex.quote(base)}")
 
     def gen():
         try:

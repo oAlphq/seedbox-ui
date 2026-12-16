@@ -19,7 +19,7 @@ import subprocess
 import sys
 import threading
 import uuid
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
 from flask import Blueprint, Response, jsonify, request
 
@@ -386,7 +386,9 @@ def qb_logout():
 def qb_proxy(method):
     if not QBI.version or QBI.ssh_id != id(ssh_session().client):
         return jsonify(error="qBittorrent non connecté."), 409
-    path = "/api/v2/" + method
+    if ".." in method.split("/"):
+        return jsonify(error="Chemin invalide."), 400
+    path = "/api/v2/" + quote(method, safe="/")
     if request.query_string:
         path += "?" + request.query_string.decode()
     body, headers = None, {}

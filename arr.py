@@ -209,6 +209,8 @@ def arr_apps():
 @bp.route("/api/arr/<name>/<path:sub>", methods=["GET", "POST", "PUT", "DELETE"])
 @need_ssh
 def arr_proxy(name, sub):
+    if ".." in sub.split("/"):
+        return jsonify(error="Chemin invalide."), 400
     if _ssh_id[0] != id(_S.client):
         ensure_apps()
     app = APPS.get(name)

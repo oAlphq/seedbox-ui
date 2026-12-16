@@ -248,6 +248,8 @@ def plex_logout():
 @bp.get("/api/plex/raw/<path:sub>")
 @need_ssh
 def plex_raw(sub):
+    if ".." in sub.split("/"):
+        return jsonify(error="Chemin invalide."), 400
     if not ensure():
         return jsonify(error="Plex non connecté"), 409
     qs = request.query_string.decode()
