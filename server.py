@@ -53,6 +53,7 @@ def save_conf(c):
 
 CONF = load_conf()
 BASE = CONF.get("base", "/seedboxui").rstrip("/")
+A.i18n.forced = CONF.get("lang")   # langue choisie à l'installation (config.json)
 RP_ID = CONF.get("rp_id") or f"{CONF['username']}.{CONF['host']}"
 ORIGIN = CONF.get("origin") or f"https://{RP_ID}"
 A.ALLOWED_HOSTS.add(RP_ID)   # app.py refuse tout autre en-tête Host / Origin
@@ -363,6 +364,8 @@ DESKTOP_ONLY = {"/api/connect", "/api/touchid", "/api/connect_touchid", "/api/fo
 def guard():
     if request.path in DESKTOP_ONLY:
         return jsonify(error="Indisponible sur la version web."), 404
+    if request.path == "/api/lang" and not logged_in():
+        return jsonify(error="Session expirée, reconnecte-toi."), 401
 
 
 @app.after_request

@@ -19,6 +19,7 @@ from functools import wraps
 
 import paramiko
 
+import i18n
 import macauth
 from flask import Flask, Response, jsonify, request, send_from_directory, stream_with_context
 
@@ -156,7 +157,7 @@ def no_cache(resp):
         resp.headers["Cache-Control"] = "no-store, max-age=0"
     elif request.path.startswith("/api/"):
         resp.headers.setdefault("Cache-Control", "no-store")   # jetons et listes de fichiers : jamais en cache
-    return resp
+    return i18n.translate_response(resp, request.path)
 
 
 @app.route("/")
@@ -238,7 +239,7 @@ def api_connect_touchid():
     account = ssh_account(host, port, user)
     if not macauth.keychain_has(SSH_SERVICE, account):
         return jsonify(error="Aucun mot de passe enregistré pour ce compte."), 404
-    ok, msg = macauth.touchid_authenticate(f"se connecter à {host}")
+    ok, msg = macauth.touchid_authenticate(i18n.tr(f"se connecter à {host}"))
     if not ok:
         return jsonify(error=msg or "Authentification refusée.", cancelled=True), 401
     password = macauth.keychain_get(SSH_SERVICE, account)
@@ -271,6 +272,12 @@ def api_status():
     if S.alive():
         return jsonify(connected=True, info=S.info, token=S.token)
     return jsonify(connected=False)
+
+
+@app.post("/api/lang")
+def api_lang():
+    i18n.set_lang(request.get_json(force=True).get("lang"))
+    return jsonify(ok=True)
 
 
 # --------------------------------------------------------------------------- fichiers
@@ -506,7 +513,7 @@ def _urlq(s):
 
 if __name__ == "__main__":
     url = f"http://{HOST}:{PORT}"
-    print(f"\n  Seedbox UI démarré : {url}\n  (Ctrl+C pour arrêter)\n")
+    print(i18n.tr(f"\n  Seedbox UI démarré : {url}\n  (Ctrl+C pour arrêter)\n"))
     # Le rechargeur relance le serveur dès qu'un fichier .py est modifié : on n'ouvre le
     # navigateur qu'au tout premier démarrage (pas à chaque rechargement).
     if not os.environ.get("SEEDBOX_UI_NO_BROWSER") and not os.environ.get("WERKZEUG_RUN_MAIN"):

@@ -100,14 +100,13 @@ async function registerPasskey() {
   }
 }
 
-// ---------- réglages de sécurité (version web) ----------
-$('#btnSecurity').onclick = async () => {
-  const body = sheet('Sécurité', '<div class="empty"><span class="spinner"></span></div>');
+// ---------- sécurité (version web) : section de la fenêtre Réglages ----------
+function securitySection(body) {
   const draw = async () => {
     let list = [];
     try { list = (await fetch('/api/passkeys', { headers: { 'X-Token': TOKEN } }).then(x => x.json())).passkeys || []; } catch {}
     body.innerHTML = `
-      <div class="section-t" style="margin-top:0">Face ID / Touch ID (clés d'accès)</div>
+      <div class="section-t">Face ID / Touch ID (clés d'accès)</div>
       ${list.length ? `<table><tbody>${list.map(p => `<tr><td>${ic('key')} ${esc(p.name || 'Appareil')}</td><td class="muted">ajoutée le ${p.created ? new Date(p.created * 1000).toLocaleDateString('fr-FR') : '?'}</td>
         <td style="text-align:right"><button class="iconbtn danger" data-del="${esc(p.id)}">Retirer</button></td></tr>`).join('')}</tbody></table>`
         : '<p class="muted">Aucune clé enregistrée : la connexion se fait seulement par mot de passe.</p>'}
@@ -128,6 +127,23 @@ $('#btnSecurity').onclick = async () => {
     });
   };
   draw();
+}
+
+// ---------- réglages : langue, onglet Plex, (version web) sécurité ----------
+$('#btnSettings').onclick = () => {
+  const lang = document.documentElement.lang === 'en' ? 'en' : 'fr';
+  const body = sheet('Réglages', `
+    <div class="section-t" style="margin-top:0">Langue</div>
+    <select id="setLang"><option value="fr">Français</option><option value="en">English</option></select>
+    <div class="section-t">Onglet Plex</div>
+    <label class="chk"><input type="checkbox" id="setPlexOpt"> Optimisation de la résolution</label>
+    <p class="muted" style="font-size:13px">Activée : l'onglet Plex conseille le réglage de lecture film par film (conversion en 1080p sur batterie). Désactivée : simple bibliothèque, avec la qualité et les caractéristiques de chaque film.</p>
+    ${SERVER_MODE ? '<div id="secBox"></div>' : ''}`);
+  const sel = body.querySelector('#setLang'); sel.value = lang;
+  sel.onchange = async () => { try { await post('/api/lang', { lang: sel.value }); location.reload(); } catch (e) { sel.value = lang; toast(e.message, true); } };
+  const opt = body.querySelector('#setPlexOpt'); opt.checked = pxOpt();
+  opt.onchange = () => pxSetOpt(opt.checked);
+  if (SERVER_MODE) securitySection(body.querySelector('#secBox'));
 };
 
 // ---------- installateur (appli Mac) ----------

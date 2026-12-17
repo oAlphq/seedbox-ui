@@ -4,7 +4,7 @@
 
 const PX = {
   ok: false, sections: [], items: {}, view: null, filter: 'all', el: null, details: {}, loading: false,
-  settings: { mac: 'air13', power: 'battery' },   // appareil choisi + sur batterie / branché
+  settings: { mac: 'air13', power: 'battery', optimize: true },   // appareil choisi + sur batterie / branché + optimisation de la résolution
 };
 try { Object.assign(PX.settings, JSON.parse(localStorage.getItem('px_settings') || '{}')); } catch {}
 
@@ -14,6 +14,13 @@ const MACS = {
   air15: { w: 2880, h: 1864, label: 'MacBook Air 15"', hdr: false, ipad: false },
   ipadpro11: { w: 2420, h: 1668, label: 'iPad Pro 11" (M5)', hdr: true, ipad: true },
 };
+const pxOpt = () => PX.settings.optimize !== false;   // optimisation de la résolution activée (Réglages)
+function pxSetOpt(on) {
+  PX.settings.optimize = on;
+  try { localStorage.setItem('px_settings', JSON.stringify(PX.settings)); } catch {}
+  if ($('#pxSide')) { pxApplyOpt(); pxRender(); }
+}
+function pxApplyOpt() { ['#pxMac', '#pxPower'].forEach(s => $(s) && $(s).classList.toggle('hidden', !pxOpt())); }
 const devName = st => (MACS[st.mac] || MACS.air13).label;
 // Puce effective : l'iPad Pro M5 décode l'AV1 en matériel
 const chipOf = st => (MACS[st.mac] || {}).ipad ? 'm3' : st.chip;
@@ -159,7 +166,11 @@ const VERDICT = {
 function itemReco(it) {
   const det = PX.details[it.ratingKey];
   const vs = (it.Media || []).map(m => mediaInfo(m, det && (det.Media || []).find(d => d.id === m.id)));
-  return vs.length ? recommend(vs) : null;
+  if (!vs.length) return null;
+  if (pxOpt()) return recommend(vs);
+  // Optimisation désactivée : seulement la qualité et les caractéristiques (version la plus haute en tête)
+  const rank = v => ({ '4K': 4, '1080p': 3, '720p': 2, SD: 1 }[v.res] || 0);
+  return { verdict: null, version: [...vs].sort((a, b) => rank(b) - rank(a))[0], versions: vs, lines: [] };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -255,6 +266,7 @@ function pxBuild() {
   $('#pxMac').onchange = () => { PX.settings.mac = $('#pxMac').value; save(); };
   document.querySelectorAll('#pxPower button').forEach(b => b.onclick = () => { PX.settings.power = b.dataset.p; drawPower(); save(); });
   $('#pxFilter').oninput = () => pxRender();
+  pxApplyOpt();
 }
 
 async function pxLoadSection(key) {
@@ -295,17 +307,17 @@ function pxRender() {
              ['conv10', '1080p · 10 Mbps', r => r && r.verdict === 'conv10'], ['conv12', '1080p · 12 Mbps', r => r && r.verdict === 'conv12'],
              ['conv20', '1080p · 20 Mbps', r => r && r.verdict === 'conv20']];
   let side = '<h4>Bibliothèques</h4>' + PX.sections.map(s => sideLink(`data-sec="${s.key}"`, `${ic(s.type === 'movie' ? 'film' : 'tv')}${esc(s.title)}`, PX.items[s.key] ? PX.items[s.key].length : '', s.key === PX.view)).join('');
-  if (isMovie) side += `<h4>${PX.settings.power === 'plugged' ? 'Réglage (branché)' : 'Réglage sur batterie'}</h4>` + F.map(([k, l, fn]) => sideLink(`data-f="${k}"`, l, count(fn), PX.filter === k)).join('');
+  if (isMovie && pxOpt()) side += `<h4>${PX.settings.power === 'plugged' ? 'Réglage (branché)' : 'Réglage sur batterie'}</h4>` + F.map(([k, l, fn]) => sideLink(`data-f="${k}"`, l, count(fn), PX.filter === k)).join('');
   side += `<h4>Serveur</h4><div class="muted" style="font-size:12px;padding:0 9px">${esc(PX.server?.server || '')}${PX.server?.relay ? ' (relais Plex)' : ''}<br><a class="link" id="pxOut">Changer de compte</a></div>`;
   $('#pxSide').innerHTML = side;
   $('#pxSide').querySelectorAll('a[data-sec]').forEach(a => a.onclick = () => { PX.view = a.dataset.sec; PX.filter = 'all'; pxLoadSection(PX.view); });
   $('#pxSide').querySelectorAll('a[data-f]').forEach(a => a.onclick = () => { PX.filter = a.dataset.f; pxRender(); });
   $('#pxOut').onclick = async () => { await post('/api/plex/logout', {}); PX.ok = false; PX.items = {}; pxEnter(); };
   const scr = MACS[PX.settings.mac];
-  $('#pxStats').innerHTML = `<span>Écran : <b>${scr.w}×${scr.h}</b></span>`;
+  $('#pxStats').innerHTML = pxOpt() ? `<span>Écran : <b>${scr.w}×${scr.h}</b></span>` : '';
   if (!sec) { $('#pxMain').innerHTML = '<div class="empty">Aucune bibliothèque de films ou de séries</div>'; return; }
   const q = $('#pxFilter').value.toLowerCase();
-  const f = (F.find(x => x[0] === PX.filter) || F[0])[2];
+  const f = (F.find(x => x[0] === (pxOpt() ? PX.filter : 'all')) || F[0])[2];
   const list = items.filter(it => (!q || it.title.toLowerCase().includes(q)) && (!isMovie || f(recos.get(it.ratingKey))))
     .sort((a, b) => (a.titleSort || a.title).localeCompare(b.titleSort || b.title, 'fr'));
   if (!list.length) { $('#pxMain').innerHTML = `<div class="empty">${items.length ? 'Aucun titre ne correspond' : 'Bibliothèque vide'}</div>`; return; }
@@ -314,21 +326,21 @@ function pxRender() {
     const res = r ? r.version.res : '';
     return `<div class="pcard" data-k="${it.ratingKey}" title="${esc(it.title)}${it.year ? ` (${it.year})` : ''}">
       <div class="pimg" style="background-image:url('${pimg(it.thumb)}')"></div>
-      ${r ? `<div class="px-badge"><span class="px-chip">${res}${r.versions.length > 1 ? ` +${r.versions.length - 1}` : ''}</span><span class="px-chip ${vd.cls}" title="${esc(r.headline)}">${vd.cls === 'ok' ? ic('check') : r.chip}</span></div>` : ''}
+      ${r ? `<div class="px-badge"><span class="px-chip">${res}${r.versions.length > 1 ? ` +${r.versions.length - 1}` : ''}</span>${vd ? `<span class="px-chip ${vd.cls}" title="${esc(r.headline)}">${vd.cls === 'ok' ? ic('check') : r.chip}</span>` : ''}</div>` : ''}
       <div class="pmeta"><div class="pt">${esc(it.title)}</div>
-        <div class="ps"><span>${it.year || (it.childCount ? it.childCount + ' saison(s)' : '')}</span><span>${r ? `<span style="color:var(--${vd.cls === 'ok' ? 'ok' : 'accent'})">${vd.short}</span>` : (it.leafCount ? it.leafCount + ' ép.' : '')}</span></div></div>
+        <div class="ps"><span>${it.year || (it.childCount ? it.childCount + ' saison(s)' : '')}</span><span>${vd ? `<span style="color:var(--${vd.cls === 'ok' ? 'ok' : 'accent'})">${vd.short}</span>` : r ? esc(r.version.hdr && r.version.hdr !== 'HDR ?' ? r.version.hdr : r.version.codec.toUpperCase()) : (it.leafCount ? it.leafCount + ' ép.' : '')}</span></div></div>
     </div>`; }).join('')}</div>`;
   $('#pxMain').querySelectorAll('[data-k]').forEach(el => el.onclick = () => isMovie ? pxMovie(el.dataset.k) : pxShow(el.dataset.k));
 }
 
 function recoHtml(r) {
-  const vd = VERDICT[r.verdict]; const v = r.version;
+  const vd = VERDICT[r.verdict]; const v = r.version;   // sans optimisation : pas de verdict, seulement les caractéristiques
   const f1 = x => x >= 10 ? Math.round(x) : x.toFixed(1).replace('.', ',');
   const chips = [v.res, v.hdr && v.hdr !== 'HDR ?' ? v.hdr : '', v.codec.toUpperCase(),
                  v.vMbps ? `vidéo ${v.vExact ? '' : '≈'}${f1(v.vMbps)} Mbps` : '', v.size ? fmtSize(v.size) : ''].filter(Boolean);
   return `<div class="px-reco">
-    <h3><span class="badge ${vd.cls}" style="margin-right:8px">${ic(PX.settings.power === 'plugged' ? 'plug' : 'battery')}</span>${esc(r.headline)}</h3>
-    <div class="set">Dans Plex : <b>${esc(r.setting)}</b></div>
+    ${vd ? `<h3><span class="badge ${vd.cls}" style="margin-right:8px">${ic(PX.settings.power === 'plugged' ? 'plug' : 'battery')}</span>${esc(r.headline)}</h3>
+    <div class="set">Dans Plex : <b>${esc(r.setting)}</b></div>` : ''}
     ${r.lines.map(l => `<div class="px-line ${l.lvl}"><span class="k">${ic(l.k)}</span><span>${esc(l.t)}</span></div>`).join('')}
     <div class="px-tech">${chips.map(c => `<span class="badge">${esc(c)}</span>`).join('')}</div>
     ${r.versions.length > 1 ? `<div class="section-t">Toutes les versions</div>${r.versions.map(x => `<div class="muted" style="font-size:12px;margin:3px 0">${x === v ? '→ ' : '• '}${esc([x.res, x.hdr && x.hdr !== 'HDR ?' ? x.hdr : '', x.codec.toUpperCase(), x.vMbps ? 'vidéo ' + f1(x.vMbps) + ' Mbps' : '', x.size ? fmtSize(x.size) : ''].filter(Boolean).join(' · '))}</div>`).join('')}` : ''}
@@ -361,7 +373,7 @@ async function pxShow(key) {
   } catch (e) { body.innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
   $('#sheetTitle').textContent = show.title || 'Série';
   const recos = eps.map(e => ({ e, r: itemReco(e) }));
-  const counts = {}; recos.forEach(({ r }) => { if (r) counts[r.verdict] = (counts[r.verdict] || 0) + 1; });
+  const counts = {}; recos.forEach(({ r }) => { if (r && r.verdict) counts[r.verdict] = (counts[r.verdict] || 0) + 1; });
   // Réglage dominant pour la série
   const main = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
   const sample = main && recos.find(x => x.r && x.r.verdict === main[0]).r;
@@ -377,7 +389,7 @@ async function pxShow(key) {
     ${Object.keys(seasons).sort((a, b) => a - b).map(s => `<div class="section-t">${+s === 0 ? 'Spéciaux' : 'Saison ' + s}</div>` +
       seasons[s].map(({ e, r }) => { const vd = r && VERDICT[r.verdict];
         return `<div class="px-ep" data-k="${e.ratingKey}"><span class="n">É${String(e.index ?? '?').padStart(2, '0')}</span>
-          <span class="t">${esc(e.title)}</span>${r ? `<span class="badge">${r.version.res}</span> <span class="badge ${vd.cls}">${vd.icon} ${vd.short}</span>` : ''}</div>`; }).join('')).join('')}
+          <span class="t">${esc(e.title)}</span>${r ? `<span class="badge">${r.version.res}</span>${vd ? ` <span class="badge ${vd.cls}">${vd.icon} ${vd.short}</span>` : ''}` : ''}</div>`; }).join('')).join('')}
     <div id="pxEpDetail"></div>`;
   body.querySelectorAll('.px-ep').forEach(el => el.onclick = async () => {
     const box = body.querySelector('#pxEpDetail');

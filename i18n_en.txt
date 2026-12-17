@@ -1,0 +1,656 @@
+# English translations for Seedbox UI.
+# One entry per line:  French text ||| English text
+# French text = exact text found in the code (an apostrophe may be written ' or \'). Longest entries win.
+# In English, use ’ “ ” (never ' or ") so the code around the text stays valid.
+Erreur ||| Error
+Injoignable : ||| Unreachable:
+Connecté ||| Connected
+Introuvable ||| Not found
+L'appli a été trouvée sur la seedbox mais ne répond pas. ||| The app was found on the seedbox but is not responding.
+Réessayer ||| Retry
+Connexion… ||| Connecting…
+Lancer la recherche de tous les films manquants surveillés ||| Search for all missing monitored movies
+Ajouter un film ||| Add a movie
+Actualiser les infos de tous les films et rescanner les dossiers ||| Refresh info for all movies and rescan folders
+Rechercher les manquants ||| Search missing
+Trier ||| Sort
+Affichage affiches / liste ||| Posters / list view
+Actualiser ||| Refresh
+Titre ||| Title
+Année ||| Year
+Ajout récent ||| Recently added
+Taille ||| Size
+Note ||| Rating
+Filtrer… ||| Filter…
+Chargement… ||| Loading…
+Recherche des films manquants lancée ||| Search for missing movies started
+Actualisation de la bibliothèque lancée ||| Library refresh started
+Libre : ||| Free:
+Téléchargement ||| Downloading
+Téléchargé ||| Downloaded
+Non surveillé ||| Unmonitored
+Pas encore sorti ||| Not released yet
+Manquant ||| Missing
+Tous ||| All
+Téléchargés ||| Downloaded
+Manquants ||| Missing
+Pas encore sortis ||| Not released yet
+Surveillés ||| Monitored
+Non surveillés ||| Unmonitored
+Bibliothèque ||| Library
+Activité ||| Activity
+File d'attente ||| Queue
+À venir ||| Upcoming
+Historique ||| History
+Profils de qualité ||| Quality profiles
+Aucun film ne correspond ||| No matching movie
+Bibliothèque vide — clique sur « Ajouter un film » ||| Library is empty — click “Add a movie”
+État ||| Status
+Qualité ||| Quality
+Profil ||| Profile
+Ajouté le ||| Added on
+Ajouté ||| Added
+Recherche automatique ||| Automatic search
+Recherche interactive — ||| Interactive search —
+Recherche interactive ||| Interactive search
+Ouvrir le dossier ||| Open folder
+Supprimer ||| Delete
+Surveillé ||| Monitored
+Profil de qualité ||| Quality profile
+Disponibilité minimale ||| Minimum availability
+Dossier ||| Folder
+Sorties ||| Releases
+Liens ||| Links
+Pas de résumé. ||| No summary.
+Annoncé ||| Announced
+Au cinéma ||| In cinemas
+Sorti ||| Released
+Cinéma : ||| Cinema:
+· Numérique : ||| · Digital:
+· Physique : ||| · Physical:
+· Langue : ||| · Language:
+Fichier ||| File
+Nom ||| Name
+Vidéo ||| Video
+Film surveillé ||| Movie monitored
+Film non surveillé ||| Movie unmonitored
+Profil modifié ||| Profile changed
+Disponibilité modifiée ||| Availability changed
+Recherche lancée pour «  ||| Search started for “
+Actualisation lancée ||| Refresh started
+Dossier introuvable sur la seedbox (vérifie les chemins Docker de Radarr) ||| Folder not found on the seedbox (check Radarr’s Docker paths)
+Supprimer «  ||| Delete “
+Supprimer aussi les fichiers du film ||| Also delete the movie files
+Ne plus jamais le rajouter automatiquement (liste d'exclusion) ||| Never add it again automatically (exclusion list)
+Film supprimé ||| Movie deleted
+Interrogation des indexeurs… (jusqu'à une minute) ||| Querying indexers… (up to a minute)
+résultat(s) ||| result(s)
+Indexeur ||| Indexer
+Âge ||| Age
+Télécharger cette version ||| Download this release
+Aucun résultat ||| No results
+Version rejetée ||| Release rejected
+Radarr a rejeté cette version : ||| Radarr rejected this release:
+La télécharger quand même ? ||| Download it anyway?
+Télécharger ||| Download
+Envoyé au client de téléchargement de Prowlarr ||| Sent to Prowlarr’s download client
+Envoyé au client de téléchargement ||| Sent to the download client
+Titre du film, ou tmdb:603, imdb:tt0133093… ||| Movie title, or tmdb:603, imdb:tt0133093…
+Rechercher sur tous les indexeurs… ||| Search all indexers…
+Rechercher ||| Search
+Recherche… ||| Searching…
+Déjà dans la bibliothèque ||| Already in the library
+Aucun film trouvé ||| No movie found
+Ajouter «  ||| Add “
+Dossier racine ||| Root folder
+Surveiller ||| Monitor
+Lancer la recherche ||| Start search
+Retour ||| Back
+Ajouter le film ||| Add movie
+Aucun dossier racine configuré dans Radarr. ||| No root folder configured in Radarr.
+Choisis un dossier racine ||| Choose a root folder
+Ajout… ||| Adding…
+ » ajouté ||| ” added
+, recherche lancée ||| , search started
+Rien en cours de téléchargement ||| Nothing downloading
+« Import en attente » : le téléchargement est fini mais Radarr ne l'a pas rangé. Utilise ||| “Import pending”: the download is finished but Radarr has not filed it. Use
+pour voir pourquoi et l'importer, ou ||| to see why and import it, or
+pour le retirer si le film est déjà « Téléchargé ». ||| to remove it if the movie is already “Downloaded”.
+Film / version ||| Movie / release
+Progression ||| Progress
+Statut ||| Status
+Retirer de la file d'attente ? ||| Remove from the queue?
+Retirer de la file (garder le torrent) ||| Remove from queue (keep the torrent)
+Retirer de la file ||| Remove from queue
+Import manuel : voir pourquoi ça bloque et importer ||| Manual import: see why it is stuck and import
+Supprimer aussi du client torrent (efface le téléchargement) ||| Also delete from the torrent client (erases the download)
+Laisse décoché si le film est déjà dans ta bibliothèque ou si Plex lit le fichier dans le dossier de téléchargement. ||| Leave unchecked if the movie is already in your library or if Plex reads the file from the download folder.
+Bloquer cette version (Radarr en cherchera une autre) ||| Blocklist this release (Radarr will look for another)
+Retirer ||| Remove
+Retiré ||| Removed
+Import manuel — ||| Manual import —
+Analyse des fichiers du téléchargement… ||| Analysing the downloaded files…
+Fichiers trouvés dans le téléchargement ||| Files found in the download
+: le film est déjà dans la bibliothèque → ferme cette fenêtre et retire l'élément de la file avec ||| : the movie is already in the library → close this window and remove the item from the queue with
+(sans supprimer du client). ||| (without deleting from the client).
+• Tu peux forcer l'import d'un fichier rejeté en le cochant : il remplacera le fichier actuel. ||| • You can force the import of a rejected file by ticking it: it will replace the current file.
+Importer la sélection ||| Import selection
+Dans la bibliothèque Radarr, ce film est : ||| In the Radarr library, this movie is:
+Message de Radarr ||| Message from Radarr
+Problème ||| Problem
+Prêt à importer ||| Ready to import
+Radarr ne trouve aucun fichier vidéo dans ce téléchargement. ||| Radarr finds no video file in this download.
+Retiré de la file — le torrent continue de partager ||| Removed from the queue — the torrent keeps seeding
+Coche au moins un fichier ||| Tick at least one file
+Import… ||| Importing…
+Import lancé — le film sera rangé dans quelques secondes ||| Import started — the movie will be filed in a few seconds
+En pause ||| Paused
+En file ||| Queued
+Terminé ||| Completed
+Différé ||| Delayed
+Avertissement ||| Warning
+Échec (en attente) ||| Failed (pending)
+Échec ||| Failed
+Client indisponible ||| Client unavailable
+Import en attente ||| Import pending
+Importé ||| Imported
+Cinéma ||| Cinema
+Numérique ||| Digital
+Physique ||| Physical
+Aucune sortie prévue dans les 90 prochains jours ||| No releases planned in the next 90 days
+— aujourd'hui ||| — today
+Sortie ||| Release
+Récupéré ||| Grabbed
+Fichier supprimé ||| File deleted
+Renommé ||| Renamed
+Ignoré ||| Ignored
+Dossier importé ||| Folder imported
+Historique vide ||| History is empty
+Événement ||| Event
+Film ||| Movie
+Ajouter un indexeur ||| Add an indexer
+Envoyer la liste des indexeurs à Radarr / Sonarr… ||| Send the indexer list to Radarr / Sonarr…
+Tester tous ||| Test all
+Synchroniser les applis ||| Sync apps
+Test… ||| Testing…
+indexeur(s) en erreur ||| indexer(s) failing
+Tous les indexeurs répondent ||| All indexers respond
+Synchronisation lancée ||| Sync started
+Activés ||| Enabled
+Désactivés ||| Disabled
+En échec ||| Failing
+Indexeurs ||| Indexers
+Outils ||| Tools
+Recherche ||| Search
+Applications ||| Applications
+requêtes ||| queries
+récupérations ||| grabs
+Aucun indexeur ici ||| No indexer here
+Aucun indexeur — clique sur « Ajouter un indexeur » ||| No indexer — click “Add an indexer”
+Privé ||| Private
+Semi-privé ||| Semi-private
+Accès ||| Access
+Priorité ||| Priority
+Requêtes ||| Queries
+Réponse ||| Response
+Tester la connexion ||| Test the connection
+Tester ||| Test
+Modifier «  ||| Edit “
+Modifier ||| Edit
+Désactiver ||| Disable
+Activer ||| Enable
+Désactivé jusqu'au ||| Disabled until
+Désactivé ||| Disabled
+échecs ||| failures
+activé ||| enabled
+désactivé ||| disabled
+répond ||| responds
+Supprimer l'indexeur ? ||| Delete the indexer?
+sera retiré de Prowlarr (et des applis synchronisées). ||| will be removed from Prowlarr (and from the synced apps).
+Indexeur supprimé ||| Indexer deleted
+Toutes catégories ||| All categories
+Films ||| Movies
+Séries TV ||| TV shows
+Livres ||| Books
+Logiciels / PC ||| Software / PC
+Consoles ||| Consoles
+Autres ||| Other
+Tous les indexeurs ||| All indexers
+Interrogation des indexeurs… ||| Querying indexers…
+Catégorie ||| Category
+Ajouter à qBittorrent ||| Add to qBittorrent
+Envoyer via le client configuré dans Prowlarr ||| Send via the client configured in Prowlarr
+— essaie le bouton aimant (qBittorrent) ||| — try the magnet button (qBittorrent)
+Pas de lien de téléchargement pour ce résultat ||| No download link for this result
+Connecte-toi d'abord à qBittorrent (onglet Torrents) ||| Connect to qBittorrent first (Torrents tab)
+Ajouté à qBittorrent ||| Added to qBittorrent
+Désactivée ||| Disabled
+Ajout seulement ||| Add only
+Synchro complète ||| Full sync
+Synchronisation ||| Sync
+Adresse ||| Address
+« Synchroniser les applis » (en haut) envoie la liste des indexeurs à ces applications. ||| “Sync apps” (at the top) sends the indexer list to these applications.
+Aucune application reliée à Prowlarr ||| No application linked to Prowlarr
+Connexion ||| Connection
+Requête / titre ||| Query / title
+Résultat ||| Result
+Durée ||| Duration
+Chercher un indexeur (nom, langue…) ||| Find an indexer (name, language…)
+Torrent et Usenet ||| Torrent and Usenet
+Tous les accès ||| All access types
+Chargement de la liste… ||| Loading the list…
+Langue ||| Language
+Affine la recherche pour voir plus de résultats. ||| Refine the search to see more results.
+valeurs séparées par des virgules ||| comma-separated values
+Activé ||| Enabled
+1 = plus prioritaire, 50 = moins prioritaire ||| 1 = highest priority, 50 = lowest priority
+Profil de synchro ||| Sync profile
+Réglages avancés ( ||| Advanced settings (
+Enregistrer ||| Save
+Ajouter ||| Add
+Connexion à l'indexeur réussie ||| Connection to the indexer succeeded
+Indexeur enregistré ||| Indexer saved
+Navigateur ||| Browser
+# ---- web.js
+Trop d'essais. Réessaie dans ||| Too many attempts. Try again in
+Activer Face ID / Touch ID ? ||| Enable Face ID / Touch ID?
+La prochaine fois, tu pourras te connecter d'un regard ou d'une empreinte, sans taper le mot de passe. ||| Next time you will be able to sign in with a glance or a fingerprint, without typing the password.
+clé(s) déjà enregistrée(s) sur d'autres appareils. ||| key(s) already registered on other devices.
+Se connecter ||| Sign in
+Authentification annulée. ||| Authentication cancelled.
+Face ID / Touch ID activé pour cet appareil ||| Face ID / Touch ID enabled for this device
+Cet appareil a déjà une clé d'accès. ||| This device already has a passkey.
+Activation annulée. ||| Activation cancelled.
+Face ID / Touch ID (clés d'accès) ||| Face ID / Touch ID (passkeys)
+Activer sur cet appareil ( ||| Enable on this device (
+Chaque appareil reste connecté 30 jours après sa dernière utilisation. ||| Each device stays signed in for 30 days after its last use.
+Déconnecter tous les appareils ? ||| Sign out all devices?
+Déconnecter tous les appareils ||| Sign out all devices
+Sur l'iPhone ||| On iPhone
+Dans Safari : bouton Partager → « Sur l'écran d'accueil ». Seedbox UI s'ouvrira alors comme une appli, en plein écran. ||| In Safari: Share button → “Add to Home Screen”. Seedbox UI will then open like an app, full screen.
+ajoutée le ||| added on
+Appareil ||| Device
+Aucune clé enregistrée : la connexion se fait seulement par mot de passe. ||| No passkey registered: sign-in is by password only.
+Il faudra se reconnecter partout, y compris ici. ||| You will have to sign in again everywhere, including here.
+Déconnecter ||| Sign out
+Retirer cette clé ? ||| Remove this passkey?
+Cet appareil devra utiliser le mot de passe. ||| This device will have to use the password.
+Installer Seedbox UI sur la seedbox ||| Install Seedbox UI on the seedbox
+Seedbox UI sera installé ||| Seedbox UI will be installed
+directement sur ta seedbox ||| directly on your seedbox
+et accessible depuis ton iPhone (ou n'importe quel navigateur), même quand ce Mac est éteint : ||| and reachable from your iPhone (or any browser), even when this Mac is off:
+Mot de passe web ||| Web password
+Confirmer ||| Confirm
+Utilisé pour se connecter depuis le web. Choisis-le différent du mot de passe SSH. Tu pourras ensuite activer Face ID sur l'iPhone. ||| Used to sign in from the web. Choose one different from the SSH password. You can then enable Face ID on the iPhone.
+Un port libre de ta plage Ultra.cc (commande ||| A free port from your Ultra.cc range (command
+Ce qui va être fait ||| What will be done
+Copie des fichiers dans ||| Copy the files to
+Installation de Python et des composants (1 à 3 min) ||| Install Python and the components (1 to 3 min)
+Démarrage automatique (service systemd utilisateur) ||| Automatic start (systemd user service)
+Publication via nginx sur ||| Publish through nginx at
+, avec vérification et retour arrière en cas d'erreur ||| , with checks and rollback on error
+Déjà installé — relancer met à jour les fichiers (tes clés Face ID sont conservées) ||| Already installed — running it again updates the files (your Face ID passkeys are kept)
+laisser vide pour garder l'actuel ||| leave empty to keep the current one
+10 caractères minimum ||| 10 characters minimum
+Mettre à jour ||| Update
+Installer ||| Install
+Relancer ||| Run again
+Installé ! ||| Installed!
+Sur ton iPhone, ouvre dans Safari : ||| On your iPhone, open in Safari:
+Puis Partager → « Sur l'écran d'accueil », et active Face ID à la première connexion. ||| Then Share → “Add to Home Screen”, and enable Face ID at the first sign-in.
+En cours… ||| In progress…
+Choisis un mot de passe web d'au moins 10 caractères ||| Choose a web password of at least 10 characters
+Le mot de passe doit faire au moins 10 caractères ||| The password must be at least 10 characters long
+Les deux mots de passe ne correspondent pas ||| The two passwords do not match
+Installation… ||| Installing…
+# ---- plex.js
+iPad Pro 11" (M5) ||| iPad Pro 11" (M5)
+Sur batterie : convertir en 1080p ||| On battery: convert to 1080p
+Débit vidéo du fichier : ||| Video bitrate of the file:
+→ règle : ||| → rule:
+. Plus haut ne serait pas plus beau, juste plus de Wi-Fi. ||| . Higher would not look better, just use more Wi-Fi.
+moins de 6 Mbps → 10 Mbps ||| under 6 Mbps → 10 Mbps
+6 à 15 Mbps → 12 Mbps ||| 6 to 15 Mbps → 12 Mbps
+plus de 15 Mbps → 20 Mbps ||| over 15 Mbps → 20 Mbps
+inconnu ||| unknown
+Batterie : ton ||| Battery: your
+reçoit du 1080p simple, sans ||| gets plain 1080p, without
+— plus de conversion HDR image par image (c'est elle qui vidait la batterie : ~17 %/h mesuré en 4K Dolby Vision, contre ~10 %/h attendus en 1080p). ||| — no more frame-by-frame HDR conversion (that is what drained the battery: ~17 %/h measured in 4K Dolby Vision, versus ~10 %/h expected in 1080p).
+Batterie : du 1080p est bien plus léger à décoder et à recevoir que la 4K. ||| Battery: 1080p is much lighter to decode and receive than 4K.
+Image : sur un écran de ||| Picture: on a screen
+px de large, la différence 4K / 1080p se voit à peine. ||| px wide, the 4K / 1080p difference is barely visible.
+Sur l'iPad Pro tu perds en revanche le HDR, qui lui se voit : garde l'Original si tu es branché. ||| On the iPad Pro you do lose the HDR, which is visible: keep Original when plugged in.
+Le débit total ( ||| The total bitrate (
+Mbps) est gonflé par les pistes audio : c'est bien le débit vidéo ( ||| Mbps) is inflated by the audio tracks: it is the video bitrate (
+) qui compte. ||| ) that matters.
+La conversion est faite par la seedbox : si l'image se fige ou charge souvent, descends d'un cran. ||| The conversion is done by the seedbox: if the picture freezes or buffers often, go down one notch.
+Branché : qualité originale ||| Plugged in: original quality
+Sur secteur, la batterie ne compte plus : profite de la vraie 4K ||| On mains power the battery no longer matters: enjoy true 4K
+, sans conversion par la seedbox. ||| , with no conversion by the seedbox.
+Sur batterie, choisis plutôt la version 1080p de ce film (Lire la version…) : aucune conversion nécessaire. ||| On battery, pick the 1080p version of this movie instead (Play version…): no conversion needed.
+Sur batterie, passe en ||| On battery, switch to
+Choisis la version 1080p ||| Pick the 1080p version
+Déjà en ||| Already in
+: rien à convertir ||| : nothing to convert
+Lire la version… → 1080p, puis Play Original Quality ||| Play version… → 1080p, then Play Original Quality
+Ce film existe aussi en 4K, mais la version 1080p se lit telle quelle : pas de conversion, pas de traitement HDR, batterie ménagée. ||| This movie also exists in 4K, but the 1080p version plays as is: no conversion, no HDR processing, battery spared.
+Fichier ||| File
+: lu tel quel, c'est le plus économe (pas de conversion, décodage léger). ||| : played as is, the most economical option (no conversion, light decoding).
+Ce fichier est en ||| This file is in
+l'écran de l'iPad l'affiche en vrai HDR ||| the iPad screen shows it in true HDR
+le Mac doit l'adapter à son écran, ce qui coûte un peu de batterie ||| the Mac has to adapt it to its screen, which costs a little battery
+Audio : choisis «  ||| Audio: choose “
+ » plutôt que la piste DTS / TrueHD, que ||| ” rather than the DTS / TrueHD track, which
+l'iPad ||| the iPad
+le processeur du Mac ||| the Mac’s processor
+devrait décoder. ||| should decode.
+Audio : «  ||| Audio: “
+ », piste légère ||| ”, light track
+Audio : uniquement des pistes DTS / TrueHD — plus gourmandes. Rien de mieux disponible pour ce film. ||| Audio: only DTS / TrueHD tracks — more demanding. Nothing better available for this movie.
+ » (forcés) ||| ” (forced)
+ » (complets) ||| ” (full)
+Sous-titres : ||| Subtitles:
+— évite les PGS, que la seedbox doit incruster dans l'image ||| — avoid PGS, which the seedbox has to burn into the picture
+Sous-titres : uniquement en PGS (image) — ils obligent la seedbox à les incruster, à éviter pendant une conversion. ||| Subtitles: PGS (image) only — they force the seedbox to burn them in, best avoided during a conversion.
+Débit estimé : ouvre la fiche pour la valeur exacte (et les pistes audio / sous-titres). ||| Estimated bitrate: open the details for the exact value (and the audio / subtitle tracks).
+versions sur le serveur : ||| versions on the server:
+Connexion à Plex… ||| Connecting to Plex…
+Se connecter avec mon compte Plex ||| Sign in with my Plex account
+Je n'ai pas trouvé Plex sur la seedbox (ou son jeton). Connecte ton compte Plex pour continuer : ||| I could not find Plex on the seedbox (or its token). Connect your Plex account to continue:
+Plex ne répond pas. ||| Plex is not responding.
+Autorise « Seedbox UI » dans la page Plex, puis reviens ici. ||| Allow “Seedbox UI” on the Plex page, then come back here.
+Plex connecté ||| Plex connected
+Compte connecté, mais aucun serveur Plex joignable. ||| Account connected, but no Plex server reachable.
+— touche « Réessayer » si ça dure. ||| — tap “Retry” if it persists.
+Sur batterie ||| On battery
+Branché ||| Plugged in
+Lecture de la bibliothèque… ||| Reading the library…
+Qualité originale ||| Original quality
+Bibliothèques ||| Libraries
+Réglage (branché) ||| Setting (plugged in)
+Réglage sur batterie ||| Setting on battery
+Serveur ||| Server
+Changer de compte ||| Switch account
+(relais Plex) ||| (Plex relay)
+Écran : ||| Screen:
+Aucune bibliothèque de films ou de séries ||| No movie or TV library
+Aucun titre ne correspond ||| No matching title
+Bibliothèque vide ||| Library is empty
+ép. ||| ep.
+vidéo ||| video
+Dans Plex : ||| In Plex:
+Toutes les versions ||| All versions
+Pas d'informations techniques sur ce fichier. ||| No technical information on this file.
+Analyse des épisodes… ||| Analysing episodes…
+Série ||| Show
+épisode(s) ||| episode(s)
+Pour la plupart des épisodes : ||| For most episodes:
+. Touche un épisode pour le détail. ||| . Tap an episode for details.
+Spéciaux ||| Specials
+Saison ||| Season
+# ---- plex.js / locale details
+vidéo ||| video
+saison(s) ||| season(s)
+x.toFixed(1).replace('.', ',') ||| x.toFixed(1)
+'fr-FR' ||| undefined
+, 'fr') ||| , undefined)
+# ---- index.html : titles, placeholders
+ex. ton-serveur.usbx.me ||| e.g. your-server.usbx.me
+Installer Seedbox UI sur la seedbox pour y accéder depuis l'iPhone ||| Install Seedbox UI on the seedbox to reach it from your iPhone
+Déconnexion ||| Sign out
+Dossier parent (Retour arrière) ||| Parent folder (Backspace)
+Dossier personnel ||| Home folder
+Actualiser (F5) ||| Refresh (F5)
+Renommer (F2) ||| Rename (F2)
+Extraire ||| Extract
+Ajouter ce .torrent à qBittorrent ||| Add this .torrent to qBittorrent
+Taille du dossier et quota ||| Folder size and quota
+Afficher les fichiers cachés ||| Show hidden files
+Démarrer ||| Start
+Mettre en pause ||| Pause
+Revérifier ||| Recheck
+Ouvrir le dossier dans l'onglet Fichiers ||| Open the folder in the Files tab
+Limites de vitesse alternatives ||| Alternative speed limits
+Nom · catégorie · tracker ||| Name · category · tracker
+Vitesse de réception (↓) et d'envoi (↑) — trie par réception ||| Download (↓) and upload (↑) speed — sorts by download
+Seeders connectés (total dans l'essaim) ||| Connected seeders (total in the swarm)
+Leechers connectés (total dans l'essaim) ||| Connected leechers (total in the swarm)
+Fermer (Échap) ||| Close (Esc)
+Fermer ||| Close
+# ---- index.html : units
+['o','Ko','Mo','Go','To'] ||| ['B','KB','MB','GB','TB']
+# ---- index.html : login
+Se connecter avec Face ID / Touch ID ||| Sign in with Face ID / Touch ID
+Mot de passe qBittorrent ||| qBittorrent password
+Mot de passe ||| Password
+Connexion SSH / SFTP à ta seedbox ||| SSH / SFTP connection to your seedbox
+Oublier ||| Forget
+ou avec le mot de passe ||| or with the password
+Utilisateur ||| User
+Utiliser une clé SSH à la place ||| Use an SSH key instead
+Chemin de la clé privée ||| Path to the private key
+Le champ mot de passe sert alors de phrase de passe de la clé (laisser vide sinon). ||| The password field is then used as the key passphrase (leave empty otherwise).
+Les infos SSH UltraCC se trouvent dans ton tableau de bord UltraCC, rubrique « Connection details ». Le mot de passe n'est enregistré que si tu coches « Se souvenir », dans le Trousseau macOS. ||| Your UltraCC SSH details are in your UltraCC dashboard, under “Connection details”. The password is only saved if you tick “Remember”, in the macOS Keychain.
+Se souvenir et déverrouiller avec Touch ID ||| Remember and unlock with Touch ID
+Se souvenir (Trousseau macOS) ||| Remember (macOS Keychain)
+Se connecter avec Touch ID ||| Sign in with Touch ID
+Se connecter (mot de passe enregistré) ||| Sign in (saved password)
+Pose ton doigt sur Touch ID… ||| Place your finger on Touch ID…
+Mot de passe retiré du Trousseau ||| Password removed from the Keychain
+Mot de passe enregistré : Touch ID sera proposé la prochaine fois ||| Password saved: Touch ID will be offered next time
+# ---- index.html : header, files
+Fichiers cachés ||| Hidden files
+Fichiers ||| Files
+Torrents ||| Torrents
+Installer sur la seedbox ||| Install on the seedbox
+Parent ||| Parent
+Envoyer ||| Upload
+Ajouter au client ||| Add to client
+Modifié ||| Modified
+Droits ||| Permissions
+Dossier vide ||| Empty folder
+téléchargements lancés ||| downloads started
+Téléchargement lancé ||| Download started
+Nouveau dossier ||| New folder
+Nom du dossier : ||| Folder name:
+Renommer ||| Rename
+Déplacer ||| Move
+élément(s) vers le dossier : ||| item(s) to folder:
+Déplacé ||| Moved
+… et ||| … and
+Supprimer définitivement ? ||| Delete permanently?
+Cette action est irréversible. ||| This action cannot be undone.
+Supprimé ||| Deleted
+Extraction… ||| Extracting…
+Extraction terminée ||| Extraction complete
+Calcul… ||| Calculating…
+Espace disque ||| Disk space
+Taille de ||| Size of
+échec ||| failed
+Dépose tes fichiers pour les envoyer ||| Drop your files to upload them
+Dépose des fichiers .torrent pour les ajouter ||| Drop .torrent files to add them
+# ---- index.html : torrents
+Connexion au client torrent de ta seedbox ||| Connection to your seedbox torrent client
+Avancé ||| Advanced
+Port de l'interface web (auto si vide) ||| Web interface port (auto if empty)
+Le mot de passe qBittorrent est indiqué dans ton tableau de bord Ultra.cc (il peut être différent du mot de passe SSH). ||| The qBittorrent password is shown in your Ultra.cc dashboard (it may differ from the SSH password).
+Connexion à qBittorrent… ||| Connecting to qBittorrent…
+qBittorrent déconnecté ||| qBittorrent disconnected
+Pause ||| Pause
+Ouvrir ||| Open
+Vitesse ||| Speed
+Leechs ||| Leechs
+Reste ||| Left
+Aucun torrent ||| No torrents
+Général ||| General
+Téléch. forcé ||| Forced DL
+Métadonnées ||| Metadata
+En attente ||| Queued
+Partage forcé ||| Forced seeding
+Partage (inactif) ||| Seeding (idle)
+Partage ||| Seeding
+En file (seed) ||| Queued (seed)
+Vérification ||| Checking
+Déplacement ||| Moving
+Allocation ||| Allocating
+Fichiers manquants ||| Missing files
+Inconnu ||| Unknown
+En téléchargement ||| Downloading
+En partage ||| Seeding
+Terminés ||| Completed
+Actifs ||| Active
+Erreurs ||| Errors
+Catégories ||| Categories
+Sans catégorie ||| No category
+Sans tracker ||| No tracker
+sans tracker ||| no tracker
+connecté(s) sur ||| connected of
+dans l'essaim ||| in the swarm
+Aucun tracker (DHT / PeX uniquement) ||| No tracker (DHT / PeX only)
+Emplacement ||| Location
+Envoyé ||| Uploaded
+Pairs ||| Peers
+Pièces ||| Pieces
+Terminé le ||| Completed on
+Temps actif ||| Active time
+Temps de seed ||| Seeding time
+Commentaire ||| Comment
+Ne pas télécharger ||| Do not download
+Normale ||| Normal
+Haute ||| High
+Maximale ||| Maximum
+Priorité modifiée ||| Priority changed
+Pas encore contacté ||| Not contacted yet
+Mise à jour… ||| Updating…
+Vérification lancée ||| Recheck started
+le torrent ||| the torrent
+Supprimer aussi les fichiers téléchargés (irréversible) ||| Also delete the downloaded files (irreversible)
+— Aucune — ||| — None —
+ex. Films ||| e.g. Movies
+Ou nouvelle catégorie ||| Or new category
+Catégorie «  ||| Category “
+ » appliquée ||| ” applied
+Catégorie retirée ||| Category removed
+qBittorrent n'a pas appliqué la catégorie ( ||| qBittorrent did not apply the category (
+Limites alternatives activées ||| Alternative limits enabled
+Vitesse normale ||| Normal speed
+Ajouter des torrents ||| Add torrents
+Liens magnet ou URL (un par ligne) ||| Magnet links or URLs (one per line)
+Fichiers .torrent ||| .torrent files
+Choisir… ||| Choose…
+Enregistrer dans ||| Save to
+Ajouter en pause ||| Add paused
+Rien à ajouter ||| Nothing to add
+Torrent(s) ajouté(s) ||| Torrent(s) added
+Connecte-toi d'abord à qBittorrent ||| Connect to qBittorrent first
+torrents ajoutés ||| torrents added
+Torrent ajouté ||| Torrent added
+Annuler ||| Cancel
+Plus d'actions ||| More actions
+# ---- messages sent by the Python side (app.py, server.py, deploy.py, qbit.py, arr.py, plex.py, macauth.py)
+Hôte refusé. ||| Host refused.
+Aucun mot de passe enregistré pour ce compte. ||| No password saved for this account.
+Nom de fichier invalide ||| Invalid file name
+Non connecté (ou connexion perdue). Reconnecte-toi. ||| Not connected (or connection lost). Sign in again.
+Jeton invalide, recharge la page. ||| Invalid token, reload the page.
+Origine refusée. ||| Origin refused.
+Authentification refusée. ||| Authentication refused.
+Échec de la suppression ||| Deletion failed
+Échec de l'extraction ||| Extraction failed
+Fichier trop volumineux pour l'aperçu (> 512 Ko). ||| File too large for the preview (> 512 KB).
+Fichier ou dossier introuvable. ||| File or folder not found.
+Permission refusée. ||| Permission denied.
+Identifiants refusés par le serveur. ||| Credentials refused by the server.
+Suppression refusée pour ||| Deletion refused for
+Serveur «  ||| Server “
+ » introuvable. Vérifie le nom d'hôte (ex. tonserveur.usbx.me) et ta connexion internet. ||| ” not found. Check the host name (e.g. yourserver.usbx.me) and your internet connection.
+La clé SSH de «  ||| The SSH key of “
+ » a changé : connexion refusée (possible interception). Si le changement est normal, supprime la ligne de ||| ” has changed: connection refused (possible interception). If the change is expected, remove the line for
+ dans ||| in
+Connexion impossible : ||| Connection impossible:
+se connecter à ||| sign in to
+Touch ID indisponible : le module LocalAuthentication n'a pas pu être installé. ||| Touch ID unavailable: the LocalAuthentication module could not be installed.
+ Détail : ||| Details:
+Authentification annulée. ||| Authentication cancelled.
+Délai dépassé. ||| Timed out.
+ démarré : ||| started:
+(Ctrl+C pour arrêter) ||| (Ctrl+C to stop)
+ existe déjà ||| already exists
+Indisponible sur la version web. ||| Not available in the web version.
+Demande expirée, recommence. ||| Request expired, start again.
+Trop d'essais, patiente un peu. ||| Too many attempts, wait a moment.
+Aucune clé d'accès enregistrée. ||| No passkey registered.
+Clé d'accès inconnue. ||| Unknown passkey.
+Mot de passe incorrect. ||| Wrong password.
+Session expirée, reconnecte-toi. ||| Session expired, sign in again.
+Clé refusée : ||| Passkey refused:
+Échec de la vérification : ||| Verification failed:
+① Copie des fichiers… ||| ① Copying files…
+ fichiers copiés dans ||| files copied to
+② Préparation de Python (1 à 3 minutes la première fois)… ||| ② Preparing Python (1 to 3 minutes the first time)…
+aucun Python 3.9+ utilisable trouvé sur la seedbox ||| no usable Python 3.9+ found on the seedbox
+composants installés ||| components installed
+③ Configuration… ||| ③ Configuration…
+un mot de passe web est nécessaire pour la première installation ||| a web password is required for the first installation
+mot de passe ||| password
+enregistré (haché) ||| saved (hashed)
+inchangé ||| unchanged
+ clé(s) Face ID conservée(s) ||| Face ID passkey(s) kept
+④ Démarrage du service… ||| ④ Starting the service…
+le service ne démarre pas : ||| the service does not start:
+service actif sur le port ||| service running on port
+ (démarre tout seul avec la seedbox) ||| (starts by itself with the seedbox)
+⑤ Publication via nginx… ||| ⑤ Publishing through nginx…
+essai ||| trying
+avec ||| with
+sans ||| without
+ « auth_request off » : réponse ||| “auth_request off”: response
+nginx ne publie pas l'appli (configuration retirée, rien n'a été cassé). Le service reste joignable en local sur la seedbox. ||| nginx does not publish the app (configuration removed, nothing was broken). The service remains reachable locally on the seedbox.
+publié sur ||| published at
+⑥ Vérification : qBittorrent répond toujours ( ||| ⑥ Check: qBittorrent still responds (
+⑥ ⚠ qBittorrent répond ||| ⑥ ⚠ qBittorrent responds
+ — vérifie ton tableau de bord Ultra.cc ||| — check your Ultra.cc dashboard
+✓ Terminé ! ||| ✓ Done!
+commande en échec ( ||| command failed (
+Installation déjà en cours. ||| Installation already in progress.
+Mot de passe trop court (10 caractères minimum). ||| Password too short (10 characters minimum).
+Port invalide. ||| Invalid port.
+Trop d'échecs : qBittorrent a bloqué l'IP temporairement. ||| Too many failures: qBittorrent temporarily blocked the IP.
+mot de passe requis ||| password required
+identifiants refusés ||| credentials refused
+session refusée ||| session refused
+Connexion à qBittorrent impossible ( ||| Cannot connect to qBittorrent (
+qBittorrent non connecté. ||| qBittorrent not connected.
+Chemin invalide. ||| Invalid path.
+qBittorrent ne répond pas : ||| qBittorrent is not responding:
+Erreur  ||| Error 
+clé API refusée ||| API key refused
+réponse  ||| response 
+ n'est pas connecté. ||| is not connected.
+ ne répond pas : ||| is not responding:
+jeton Plex refusé ||| Plex token refused
+plex.tv répond ||| plex.tv responds
+aucun serveur Plex joignable ||| no Plex server reachable
+Plex non connecté ||| Plex not connected
+Plex répond ||| Plex responds
+Plex ne répond pas : ||| Plex is not responding:
+port de qBittorrent introuvable ||| qBittorrent port not found
+# ---- generic leftovers
+<html lang="fr"> ||| <html lang="en">
+id="langSwitch">English ||| id="langSwitch">Français
+</span>ou<span ||| </span>or<span
+"description": "Fichiers, torrents, Radarr et Prowlarr de ta seedbox" ||| "description": "Files, torrents, Radarr and Prowlarr for your seedbox"
+« Not an upgrade » ||| “Not an upgrade”
+« already exists » ||| “already exists”
+.join(' ou ') ||| .join(' or ')
+Sous-titres ||| Subtitles
+ injoignable ||| unreachable
+«  ||| “
+ » ||| ”
+ » ? ||| ”?
+É ||| E
+, 'fr', { ||| , undefined, {
+Réglages ||| Settings
+Onglet Plex ||| Plex tab
+Optimisation de la résolution ||| Resolution optimization
+Activée : l'onglet Plex conseille le réglage de lecture film par film (conversion en 1080p sur batterie). Désactivée : simple bibliothèque, avec la qualité et les caractéristiques de chaque film. ||| On: the Plex tab recommends the playback setting movie by movie (1080p conversion on battery). Off: a plain library, showing each movie’s quality and specs.

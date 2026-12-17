@@ -121,6 +121,7 @@
     <button class="primary" type="submit" id="loginBtn">Se connecter</button>
     <div class="err" id="loginErr"></div>
     <div class="hint">Les infos SSH UltraCC se trouvent dans ton tableau de bord UltraCC, rubrique « Connection details ». Le mot de passe n'est enregistré que si tu coches « Se souvenir », dans le Trousseau macOS.</div>
+    <div class="hint" style="text-align:center"><a class="link" id="langSwitch">English</a></div>
   </form>
 </section>
 
@@ -135,7 +136,7 @@
     <div class="hd-right">
     <span class="who" id="who"></span>
     <button id="btnDeploy" class="hidden" title="Installer Seedbox UI sur la seedbox pour y accéder depuis l'iPhone"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><span class="lbl">Installer sur la seedbox</span></button>
-    <button id="btnSecurity" class="hidden" title="Sécurité : Face ID, sessions"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></button>
+    <button id="btnSettings" title="Réglages"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></button>
     <button id="btnLogout" title="Déconnexion"><span class="lbl">Déconnexion</span><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-power"/></svg></span></button>
     </div>
   </header>
@@ -317,6 +318,7 @@ async function api(path, opts = {}) {
   return data;
 }
 const post = (path, body) => api(path, { method: 'POST', body: JSON.stringify(body) });
+$('#langSwitch').onclick = async () => { await post('/api/lang', { lang: document.documentElement.lang === 'en' ? 'fr' : 'en' }); location.reload(); };
 
 // boîte de dialogue générique : renvoie la valeur saisie / true, ou null si annulé
 function dialog(title, html, { okText = 'OK', danger = false, input = null, noCancel = false, collect = null } = {}) {
@@ -391,7 +393,6 @@ $('#tidForget').onclick = async () => {
 function showApp() {
   $('#login').classList.add('hidden'); $('#wlogin').classList.add('hidden'); $('#app').classList.remove('hidden');
   $('#btnDeploy').classList.toggle('hidden', SERVER_MODE);
-  $('#btnSecurity').classList.toggle('hidden', !SERVER_MODE);
   requestAnimationFrame(syncSticky);
   $('#who').textContent = `${INFO.username}@${INFO.host}`;
 }

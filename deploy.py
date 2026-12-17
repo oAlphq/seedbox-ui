@@ -17,6 +17,7 @@ import shlex
 import threading
 import time
 
+import i18n
 from flask import Blueprint, jsonify, request
 
 bp = Blueprint("deploy", __name__)
@@ -29,7 +30,7 @@ CONF_DIR = ".config/seedboxui-server"
 NGINX_CONF = ".apps/nginx/proxy.d/seedboxui.conf"
 UNIT = ".config/systemd/user/seedboxui.service"
 BASE = "/seedboxui"
-FILES = ["app.py", "qbit.py", "arr.py", "tls.py", "macauth.py", "server.py", "deploy.py", "plex.py",
+FILES = ["app.py", "i18n.py", "i18n_en.txt", "qbit.py", "arr.py", "tls.py", "macauth.py", "server.py", "deploy.py", "plex.py",
          "static/index.html", "static/arr.js", "static/web.js", "static/plex.js", "static/ui.js", "static/theme.css",
          "static/manifest.webmanifest",
          "static/icon-192.png", "static/icon-512.png", "static/apple-touch-icon.png"]
@@ -173,7 +174,7 @@ def deploy(password, port):
         elif not conf.get("password_hash"):
             raise RuntimeError("un mot de passe web est nécessaire pour la première installation")
         conf.update(username=user, host=host, port=int(port), base=BASE,
-                    rp_id=f"{user}.{host}", origin=f"https://{user}.{host}")
+                    rp_id=f"{user}.{host}", origin=f"https://{user}.{host}", lang=i18n.get_lang())
         conf.setdefault("passkeys", [])
         put_text(conf_path, json.dumps(conf, indent=1), 0o600)
         log("   mot de passe " + ("enregistré (haché)" if password else "inchangé") + f" · {len(conf['passkeys'])} clé(s) Face ID conservée(s)")
